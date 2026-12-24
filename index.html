@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Muscu">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <style>
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-700.woff2) format("woff2");font-display:swap}
 /* Couleurs de l'app : change --accent pour remplacer le corail */
@@ -71,6 +71,7 @@ nav [aria-current]{color:var(--ink);font-weight:600}nav [aria-current] svg{strok
 .series .choisi{background:var(--champ);margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px)}
 .saisie{background:var(--panneau);border-radius:28px 28px 0 0;padding:16px 20px calc(var(--bas) + 12px);display:grid;gap:12px}
 .pas{width:64px;height:64px;border-radius:18px;background:var(--touche);font-size:30px;text-align:center;flex:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo button{min-height:46px;text-align:center;font-weight:600}.duo button:first-child{color:var(--accent)}
 .val{text-align:center;flex:1}
 .val input{width:100%;border:0;background:none;text-align:center;font-size:68px;height:70px;padding:0;border-radius:12px}
 @media(max-height:700px){.pas{height:54px}.val input{font-size:52px;height:52px}.saisie{gap:8px;padding-top:12px}.seance h1{font-size:32px}}
@@ -104,12 +105,13 @@ const PAS_KG = 2.5;                 // avance des boutons + et - de la charge
 const JOURS_RAPPEL = 7;             // rappel de sauvegarde au bout de x jours
 // Les groupes, dans l'ordre d'affichage, avec les exercices proposés pour chacun
 const GROUPES = {
-  "Pectoraux": ["Développé couché","Développé incliné","Développé couché haltères","Développé incliné haltères","Écarté poulie","Pec deck","Dips","Pompes"],
+  "Pectoraux": ["Développé couché","Développé incliné","Développé couché haltères","Développé incliné haltères","Écarté poulie","Pec deck","Pompes"],
   "Dos":       ["Tractions","Tirage vertical","Tirage horizontal","Rowing barre","Rowing haltère","Pull-over poulie","Soulevé de terre"],
-  "Épaules":   ["Développé militaire","Développé épaules haltères","Élévations latérales","Oiseau","Face pull"],
-  "Biceps":    ["Curl barre","Curl haltères","Curl marteau","Curl pupitre","Curl poulie"],
-  "Triceps":   ["Extensions triceps","Extensions nuque","Barre au front","Développé couché serré"],
-  "Jambes":    ["Squat","Presse à cuisses","Fentes","Leg extension","Leg curl","Soulevé de terre roumain","Hip thrust","Mollets debout"],
+  "Lombaires": ["Extensions au banc à lombaires","Machine lombaires","Good morning","Superman"],
+  "Épaules":   ["Développé militaire","Développé épaules haltères","Élévations latérales","Oiseau","Oiseau unilatéral","Face pull"],
+  "Biceps":    ["Curl barre","Curl haltères","Curl marteau","Curl pupitre","Curl pupitre machine","Curl poulie"],
+  "Triceps":   ["Dips","Dips machine","Extensions triceps","Extensions nuque","Barre au front","Développé couché serré"],
+  "Jambes":    ["Squat","Presse à cuisses","Presse horizontale","Fentes","Leg extension","Leg curl allongé","Leg curl assis","Soulevé de terre roumain","Hip thrust","Machine abducteurs","Machine adducteurs","Mollets debout"],
   "Abdos":     ["Relevé de jambes","Crunch","Crunch poulie"],
   "Autres":    []
 };
@@ -120,7 +122,10 @@ const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const net = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 const SUGGESTIONS = Object.entries(GROUPES).flatMap(([g, l]) => l.map(nom => ({nom, g})));
-const deduit = nom => SUGGESTIONS.find(s => net(s.nom) === net(nom))?.g;
+const RETIRES = {"leg curl":"Jambes"};   // plus proposés, mais toujours bien rangés si déjà utilisés
+const deduit = nom => SUGGESTIONS.find(s => net(s.nom) === net(nom))?.g || RETIRES[net(nom)];
+// Version 2 des données : les Dips passent de Pectoraux à Triceps
+const versV2 = l => l.filter(e => net(e.nom) === "dips" && e.groupe === "Pectoraux").map(e => (e.groupe = "Triceps", e));
 const groupe = e => Object.hasOwn(GROUPES, e.groupe) ? e.groupe : deduit(e.nom) || "Autres";
 const fr = n => (Math.round(n * 100) / 100).toLocaleString("fr-FR");
 const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
@@ -167,7 +172,7 @@ const divers = (cle, val) => ecrire(["divers"], t => { t.objectStore("divers").p
 /* ---------- Données en mémoire ---------- */
 let exercices = [], seances = [], cours = null, sauvegarde = null;
 const trier = () => seances.sort((a, b) => a.date - b.date);
-const exo = i => exercices.find(e => e.id === i) || {id:i, nom:"Exercice supprimé"};
+const exo = i => exercices.find(e => e.id === i) || (i.startsWith("s:") ? {id:i, nom:i.slice(2), propose:true} : {id:i, nom:"Exercice supprimé"});   // "s:" = exercice proposé, jamais utilisé
 const rm = s => s.reps === 1 ? s.kg : s.kg * (1 + s.reps / 30);   // 1RM estimé, formule d'Epley
 // Toutes les performances d'un exercice, de la plus ancienne à la plus récente
 function perfs(ex, avant = Infinity, sauf = null){
@@ -266,7 +271,7 @@ const VUES = {
       <div class="series m" id="series">${lignes}</div>
       <div class="saisie"><div class="entre"><h2 style="font-size:17px;font-weight:600">${mod === null ? "Série " + (c.series.length + 1) : "Modifier la série " + (mod + 1)}</h2>${mod === null ? "" : `<span class="ligne"><button class="lien" data-a="supSerie">Supprimer</button><button class="lien" data-a="annulSerie" style="color:var(--ink)">Annuler</button></span>`}</div>
       ${[["kg","kg","decimal","la charge"],["reps","répétitions","numeric","les répétitions"]].map(([k,u,im,n]) => `<div class="ligne"><button class="pas" data-a="pas" data-v="${k}-" aria-label="Diminuer ${n}">−</button><div class="val"><input class="n" id="${k}" inputmode="${im}" autocomplete="off" maxlength="6" aria-label="${maj(u)}" value="${String(brouillon[k]).replace(".", ",")}"><div class="doux">${u}</div></div><button class="pas" data-a="pas" data-v="${k}+" aria-label="Augmenter ${n}">+</button></div>`).join("")}
-      <button class="cta" data-a="valider">${mod === null ? "Valider la série" : "Enregistrer"}</button><button data-a="choisir" style="min-height:46px;text-align:center;font-weight:600">Autre exercice</button></div></div>`;
+      <button class="cta" data-a="valider">${mod === null ? "Valider la série" : "Enregistrer"}</button><div class="duo"><button data-a="retirer">${c.series.length ? "Supprimer l’exercice" : "Annuler l’exercice"}</button><button data-a="choisir">Autre exercice</button></div></div></div>`;
   },
 
   exercices(){
@@ -277,8 +282,8 @@ const VUES = {
   exercice(){
     const e = exo(vue.id), p = perfs(e.id), m = mesure(p), poids = m.cle === "rm", c = poids ? metrique : "reps";
     const lien = `<button class="lien ligne" data-a="exercices" style="gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Exercices</button>`;
-    const gerer = `<div class="ligne m" style="margin-top:16px"><button class="t2" data-a="renommer">Modifier le nom ou le groupe</button>${p.length || cours?.exos.some(x => x.ex === e.id) ? "" : `<button class="t2" data-a="supExo">Supprimer</button>`}</div>`;
-    if (!p.length) return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p style="margin-top:14px">Pas encore de série enregistrée pour cet exercice.</p></div>${gerer}</div>`;
+    const gerer = e.propose ? "" : `<div class="ligne m" style="margin-top:16px"><button class="t2" data-a="renommer">Modifier le nom ou le groupe</button>${p.length || cours?.exos.some(x => x.ex === e.id) || SUGGESTIONS.some(s => net(s.nom) === net(e.nom)) ? "" : `<button class="t2" data-a="supExo">Supprimer</button>`}</div>`;
+    if (!p.length) return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p><p style="margin-top:14px">Tu n’as pas encore fait cet exercice. Ta courbe apparaîtra ici après l’avoir noté dans une séance.</p></div>${gerer}</div>`;
     const g = gain(p, c), v = p.map(x => val(x, c)), haut = Math.max(...v), rec = p.findIndex(x => val(x, c) === haut);
     return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p>${poids ? `<div class="bascule"><button data-a="metrique" data-v="rm" aria-pressed="${c === "rm"}">1RM estimé</button><button data-a="metrique" data-v="kg" aria-pressed="${c === "kg"}">Charge max</button></div>` : `<p class="doux">Répétitions max par série</p>`}
       <div class="ligne" style="align-items:baseline;margin-top:12px;flex-wrap:wrap"><span class="n" style="font-size:70px;white-space:nowrap">${fr(v.at(-1))} ${m.u}</span>${g ? `<span class="${g.n > 0 ? "acc" : "doux"}">${g.n ? signe(g.n) + " " + m.u : "Stable"} ${g.t}</span>` : ""}</div>${rec < p.length - 1 ? `<p class="doux">Record : ${fr(haut)} ${m.u}, le ${court(p[rec].date)}</p>` : ""}</div>
@@ -319,10 +324,11 @@ const puces = () => ["", ...Object.keys(GROUPES)].map(g => `<button data-a="filt
 // Range des lignes {g, html} sous le titre de leur groupe
 const sections = l => Object.keys(GROUPES).map(g => { const x = l.filter(y => y.g === g); return x.length ? `<h2 class="sous">${g}</h2>` + x.map(y => y.html).join("") : ""; }).join("");
 function listeExos(){
-  const l = parRecence().filter(e => net(e.nom).includes(net(cherche)) && (!filtre || groupe(e) === filtre));
-  if (!l.length) return `<p class="doux" style="margin-top:18px">${exercices.length ? (filtre && !cherche ? "Aucun exercice dans ce groupe pour l’instant." : "Aucun exercice trouvé.") : "Tes exercices apparaîtront ici. Démarre une séance, ou appuie sur + pour en ajouter un."}</p>`;
+  const connus = exercices.map(e => net(e.nom)), tous = [...parRecence(), ...SUGGESTIONS.filter(s => !connus.includes(net(s.nom))).map(s => exo("s:" + s.nom))];
+  const l = tous.filter(e => net(e.nom).includes(net(cherche)) && (!filtre || groupe(e) === filtre));
+  if (!l.length) return `<p class="doux" style="margin-top:18px">${filtre && !cherche ? "Aucun exercice dans ce groupe pour l’instant." : "Aucun exercice trouvé. Appuie sur + pour l’ajouter."}</p>`;
   return sections(l.map(e => { const p = perfs(e.id), m = mesure(p), x = p.at(-1);
-    return {g:groupe(e), html:`<button class="rang" data-a="exercice" data-v="${e.id}" style="min-height:72px"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:66px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
+    return {g:groupe(e), html:`<button class="rang" data-a="exercice" data-v="${esc(e.id)}" style="min-height:${x ? 72 : 60}px"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:66px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
 }
 function listeChoix(){
   const q = net(cherche), ok = n => net(n).includes(q), ici = cours.exos.map(x => x.ex), r = (a, v, n, i) => `<button class="rang" data-a="${a}" data-v="${esc(v)}"><span class="t">${esc(n)}${i ? `<span class="doux">${i}</span>` : ""}</span></button>`;
@@ -392,7 +398,7 @@ function lireSaisie(){
 /* ---------- Sauvegarde et restauration ---------- */
 async function exporter(){
   const quandS = Date.now(), d = new Date(), nom = `muscu-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}.json`;
-  const f = new File([JSON.stringify({app:"muscu", version:1, date:quandS, exercices, seances}, null, 1)], nom, {type:"application/json"});
+  const f = new File([JSON.stringify({app:"muscu", version:2, date:quandS, exercices, seances}, null, 1)], nom, {type:"application/json"});
   try {
     if (navigator.canShare?.({files:[f]}) && matchMedia("(pointer:coarse)").matches) await navigator.share({files:[f]});
     else { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
@@ -405,6 +411,7 @@ async function importer(f){
     const o = JSON.parse(await f.text()); if (o.app !== "muscu") throw 0; copie = Number(o.date) || null;
     const n = (v, a, b) => { v = Number(v); if (!(v >= a && v <= b)) throw 0; return v; };
     ex = o.exercices.map(e => ({id:String(e.id), nom:String(e.nom).slice(0, 60) || "Exercice", ...(Object.hasOwn(GROUPES, e.groupe) ? {groupe:e.groupe} : {})}));
+    if (!(o.version >= 2)) versV2(ex);
     se = o.seances.map(s => ({id:String(s.id), date:n(s.date, 0, 9e15), modif:n(s.modif || s.date, 0, 9e15), exos:s.exos.map(e => ({ex:String(e.ex), series:e.series.map(x => ({kg:n(x.kg, 0, 1000), reps:Math.round(n(x.reps, 1, 999))}))})).filter(e => e.series.length)})).filter(s => s.exos.length);
   } catch { return info("Ce fichier n’est pas une sauvegarde Muscu"); }
   if (!await demander("Restaurer cette sauvegarde ?", `Elle contient ${pl(se.length, "séance")}. Elles s’ajoutent aux tiennes. Si une séance existe déjà, la version modifiée en dernier est gardée.`, "Restaurer")) return;
@@ -429,6 +436,12 @@ const A = {
   },
   seance(){ preparer(); aller("seance"); },
   choisir: () => aller("choix"),
+  async retirer(){   // enlève l'exercice de la séance en cours, pas de la liste ni des anciennes séances
+    const c = cours.exos[cours.cur], n = c.series.length;
+    if (n && !await demander("Supprimer cet exercice de la séance ?", `${esc(exo(c.ex).nom)} : ${pl(n, "série")} ${n > 1 ? "seront effacées" : "sera effacée"}. Tes anciennes séances ne changent pas.`, "Supprimer")) return;
+    cours.exos = cours.exos.filter(x => x !== c); cours.cur = Math.max(0, cours.exos.length - 1);
+    garder(); aller("choix"); info(n ? "Exercice supprimé de la séance" : "Exercice annulé");
+  },
   aller: v => { cours.cur = +v; garder(); A.seance(); },
   prendre, creer: v => prendre(creer(v).id),
   pas(v){
@@ -448,7 +461,10 @@ const A = {
   async terminer(){
     const exos = cours.exos.filter(x => x.series.length);
     if (!exos.length) {
-      if (cours.edition) return info("Garde au moins une série, ou supprime la séance depuis l’historique");
+      if (cours.edition) {
+        if (!await demander("Abandonner les modifications ?", "La séance est vide. Sa version d’avant sera gardée. Pour l’effacer entièrement, utilise « Supprimer » dans l’historique.", "Abandonner")) return;
+        const i = cours.id; cours = null; divers("cours", null); return aller("detail", i);
+      }
       cours = null; divers("cours", null); return aller("accueil");
     }
     const s = {id:cours.id, date:cours.date, modif:Date.now(), exos};
@@ -519,6 +535,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && af
   try {
     let d; [exercices, seances, d] = await Promise.all(["exercices", "seances", "divers"].map(lire));
     cours = d.find(x => x.id === "cours")?.val || null; sauvegarde = d.find(x => x.id === "sauvegarde")?.val || null;
+    if (!(d.find(x => x.id === "version")?.val >= 2)) { versV2(exercices).forEach(e => poser("exercices", e)); divers("version", 2); }
     trier(); aller("accueil");
   } catch (e) {
     $("app").innerHTML = `<div class="page m"><h1>Tes données ne s’ouvrent pas</h1><p style="margin-top:14px">Ferme complètement l’app et rouvre-la. Ne la supprime pas : tes séances pourraient être effacées. En navigation privée, l’app ne peut rien enregistrer.</p></div>`;
