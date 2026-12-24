@@ -49,7 +49,9 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .lien{min-height:46px;color:var(--accent);font-weight:600}
 .champ{width:100%;height:50px;border:0;border-radius:14px;background:var(--champ);padding:0 16px;font-size:16px}
 .champ::placeholder{color:var(--doux);opacity:1}
-.sous{font-weight:600;font-size:17px;margin-top:22px}
+/* Bandeau qui sépare les groupes musculaires */
+.sous{font:700 27px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:30px -20px 6px;padding:12px 20px;background:var(--champ);color:var(--accent)}
+.sous:first-child{margin-top:16px}.rang:has(+.sous){border-bottom:0}
 .puces{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:2px 20px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
 .puces button,fieldset span{flex:none;display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:var(--champ);font-weight:600;font-size:15px}
 .puces [aria-pressed=true],fieldset input:checked+span{background:var(--accent);color:var(--surAccent)}
