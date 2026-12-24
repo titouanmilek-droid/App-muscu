@@ -50,6 +50,11 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .champ{width:100%;height:50px;border:0;border-radius:14px;background:var(--champ);padding:0 16px;font-size:16px}
 .champ::placeholder{color:var(--doux);opacity:1}
 .sous{font-weight:600;font-size:17px;margin-top:22px}
+.puces{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:2px 20px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
+.puces button,fieldset span{flex:none;display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:var(--champ);font-weight:600;font-size:15px}
+.puces [aria-pressed=true],fieldset input:checked+span{background:var(--accent);color:var(--surAccent)}
+fieldset{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0 0 8px;color:#d3d5dd;font-size:15px}
+fieldset label{position:relative}fieldset span{background:var(--touche)}fieldset input{position:absolute;inset:0;opacity:0;margin:0}fieldset input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
 svg{display:block}
 nav,.bas{position:fixed;left:0;right:0;bottom:0;background:var(--bg);z-index:2}
 nav div{max-width:560px;margin:auto;padding:8px 20px calc(var(--bas) + 10px);display:grid;grid-template-columns:repeat(3,1fr)}
@@ -95,13 +100,26 @@ dialog h2{font-size:20px}dialog p{margin-top:8px;color:#d3d5dd}
 /* ===================== RÉGLAGES faciles à modifier ===================== */
 const PAS_KG = 2.5;                 // avance des boutons + et - de la charge
 const JOURS_RAPPEL = 7;             // rappel de sauvegarde au bout de x jours
-const SUGGESTIONS = ["Développé couché","Développé incliné","Développé militaire","Dips","Pompes","Écarté poulie","Tractions","Tirage vertical","Tirage horizontal","Rowing barre","Rowing haltère","Élévations latérales","Oiseau","Curl barre","Curl haltères","Curl marteau","Extensions triceps","Barre au front","Squat","Presse à cuisses","Fentes","Leg extension","Leg curl","Soulevé de terre","Soulevé de terre roumain","Hip thrust","Mollets debout","Relevé de jambes"];
+// Les groupes, dans l'ordre d'affichage, avec les exercices proposés pour chacun
+const GROUPES = {
+  "Pectoraux": ["Développé couché","Développé incliné","Développé couché haltères","Développé incliné haltères","Écarté poulie","Pec deck","Dips","Pompes"],
+  "Dos":       ["Tractions","Tirage vertical","Tirage horizontal","Rowing barre","Rowing haltère","Pull-over poulie","Soulevé de terre"],
+  "Épaules":   ["Développé militaire","Développé épaules haltères","Élévations latérales","Oiseau","Face pull"],
+  "Biceps":    ["Curl barre","Curl haltères","Curl marteau","Curl pupitre","Curl poulie"],
+  "Triceps":   ["Extensions triceps","Extensions nuque","Barre au front","Développé couché serré"],
+  "Jambes":    ["Squat","Presse à cuisses","Fentes","Leg extension","Leg curl","Soulevé de terre roumain","Hip thrust","Mollets debout"],
+  "Abdos":     ["Relevé de jambes","Crunch","Crunch poulie"],
+  "Autres":    []
+};
 /* ======================================================================= */
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const net = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+const SUGGESTIONS = Object.entries(GROUPES).flatMap(([g, l]) => l.map(nom => ({nom, g})));
+const deduit = nom => SUGGESTIONS.find(s => net(s.nom) === net(nom))?.g;
+const groupe = e => Object.hasOwn(GROUPES, e.groupe) ? e.groupe : deduit(e.nom) || "Autres";
 const fr = n => (Math.round(n * 100) / 100).toLocaleString("fr-FR");
 const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const maj = t => t[0].toUpperCase() + t.slice(1);
@@ -209,7 +227,7 @@ function courbe(p, c){
 }
 
 /* ---------- Écrans ---------- */
-let vue = {nom:"accueil"}, metrique = "rm", mois = null, brouillon = null, cherche = "";
+let vue = {nom:"accueil"}, metrique = "rm", mois = null, brouillon = null, cherche = "", filtre = "";
 const VUES = {
   accueil(){
     const bouton = `<div class="bas"><div><button class="cta" data-a="nouvelle">${cours ? "Reprendre la séance" : "Nouvelle séance"}</button></div></div>`;
@@ -230,7 +248,7 @@ const VUES = {
 
   choix(){
     return `<div class="page m"><div class="entre"><h1>Quel exercice ?</h1><button class="lien" data-a="${cours.exos.length ? "seance" : "terminer"}">Retour</button></div>
-      <input class="champ" id="q" type="search" autocomplete="off" placeholder="Chercher ou créer un exercice" aria-label="Chercher ou créer un exercice" value="${esc(cherche)}" style="margin-top:14px"><div id="liste">${listeChoix()}</div></div>`;
+      <input class="champ" id="q" type="search" autocomplete="off" placeholder="Chercher ou créer un exercice" aria-label="Chercher ou créer un exercice" value="${esc(cherche)}" style="margin-top:14px"><div class="puces" id="puces">${puces()}</div><div id="liste">${listeChoix()}</div></div>`;
   },
 
   seance(){
@@ -251,16 +269,16 @@ const VUES = {
 
   exercices(){
     return `<div class="page m"><div class="entre"><h1>Exercices</h1><button class="fl" data-a="ajouter" aria-label="Ajouter un exercice" style="background:var(--accent);color:var(--surAccent);font-size:28px">+</button></div>
-      <input class="champ" id="q" type="search" autocomplete="off" placeholder="Chercher un exercice" aria-label="Chercher un exercice" value="${esc(cherche)}" style="margin-top:14px"><div id="liste">${listeExos()}</div></div>`;
+      <input class="champ" id="q" type="search" autocomplete="off" placeholder="Chercher un exercice" aria-label="Chercher un exercice" value="${esc(cherche)}" style="margin-top:14px"><div class="puces" id="puces">${puces()}</div><div id="liste">${listeExos()}</div></div>`;
   },
 
   exercice(){
     const e = exo(vue.id), p = perfs(e.id), m = mesure(p), poids = m.cle === "rm", c = poids ? metrique : "reps";
     const lien = `<button class="lien ligne" data-a="exercices" style="gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Exercices</button>`;
-    const gerer = `<div class="ligne m" style="margin-top:16px"><button class="t2" data-a="renommer">Renommer</button>${p.length || cours?.exos.some(x => x.ex === e.id) ? "" : `<button class="t2" data-a="supExo">Supprimer</button>`}</div>`;
+    const gerer = `<div class="ligne m" style="margin-top:16px"><button class="t2" data-a="renommer">Modifier le nom ou le groupe</button>${p.length || cours?.exos.some(x => x.ex === e.id) ? "" : `<button class="t2" data-a="supExo">Supprimer</button>`}</div>`;
     if (!p.length) return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p style="margin-top:14px">Pas encore de série enregistrée pour cet exercice.</p></div>${gerer}</div>`;
     const g = gain(p, c), v = p.map(x => val(x, c)), haut = Math.max(...v), rec = p.findIndex(x => val(x, c) === haut);
-    return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1>${poids ? `<div class="bascule"><button data-a="metrique" data-v="rm" aria-pressed="${c === "rm"}">1RM estimé</button><button data-a="metrique" data-v="kg" aria-pressed="${c === "kg"}">Charge max</button></div>` : `<p class="doux">Répétitions max par série</p>`}
+    return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p>${poids ? `<div class="bascule"><button data-a="metrique" data-v="rm" aria-pressed="${c === "rm"}">1RM estimé</button><button data-a="metrique" data-v="kg" aria-pressed="${c === "kg"}">Charge max</button></div>` : `<p class="doux">Répétitions max par série</p>`}
       <div class="ligne" style="align-items:baseline;margin-top:12px;flex-wrap:wrap"><span class="n" style="font-size:70px;white-space:nowrap">${fr(v.at(-1))} ${m.u}</span>${g ? `<span class="${g.n > 0 ? "acc" : "doux"}">${g.n ? signe(g.n) + " " + m.u : "Stable"} ${g.t}</span>` : ""}</div>${rec < p.length - 1 ? `<p class="doux">Record : ${fr(haut)} ${m.u}, le ${court(p[rec].date)}</p>` : ""}</div>
       ${courbe(p, c)}
       <div class="panneau" style="margin-top:12px;padding-top:14px"><h2 class="n" style="font-size:26px">Performances</h2>${p.map((x, i) => `<button class="rang" data-a="detail" data-v="${x.seance}"><span class="doux" style="width:78px">${court(x.date)}</span><span class="t">${resume(x.series)}</span>${i === rec && p.length > 1 ? `<span class="acc">Record</span>` : ""}</button>`).reverse().join("")}</div>${gerer}</div>`;
@@ -292,23 +310,27 @@ const VUES = {
       <div class="ligne" style="margin-top:14px"><button class="t2" data-a="modSeance">Modifier les séries</button><button class="t2" data-a="supSeance">Supprimer</button></div></div></div>`;
   }
 };
+const lister = () => $("liste").innerHTML = vue.nom === "choix" ? listeChoix() : listeExos();
 const nbSeries = s => s.exos.reduce((t, e) => t + e.series.length, 0);
 function parRecence(){ const d = {}; for (const s of seances) for (const e of s.exos) d[e.ex] = s.date; return exercices.map(e => ({...e, d:d[e.id] || 0})).sort((a, b) => b.d - a.d || a.nom.localeCompare(b.nom, "fr")); }
+const puces = () => ["", ...Object.keys(GROUPES)].map(g => `<button data-a="filtrer" data-v="${g}" aria-pressed="${g === filtre}">${g || "Tous"}</button>`).join("");
+// Range des lignes {g, html} sous le titre de leur groupe
+const sections = l => Object.keys(GROUPES).map(g => { const x = l.filter(y => y.g === g); return x.length ? `<h2 class="sous">${g}</h2>` + x.map(y => y.html).join("") : ""; }).join("");
 function listeExos(){
-  const l = parRecence().filter(e => net(e.nom).includes(net(cherche)));
-  if (!l.length) return `<p class="doux" style="margin-top:18px">${exercices.length ? "Aucun exercice trouvé." : "Tes exercices apparaîtront ici. Démarre une séance, ou appuie sur + pour en ajouter un."}</p>`;
-  return l.map(e => { const p = perfs(e.id), m = mesure(p), x = p.at(-1);
-    return `<button class="rang" data-a="exercice" data-v="${e.id}" style="min-height:72px"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:66px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`; }).join("");
+  const l = parRecence().filter(e => net(e.nom).includes(net(cherche)) && (!filtre || groupe(e) === filtre));
+  if (!l.length) return `<p class="doux" style="margin-top:18px">${exercices.length ? (filtre && !cherche ? "Aucun exercice dans ce groupe pour l’instant." : "Aucun exercice trouvé.") : "Tes exercices apparaîtront ici. Démarre une séance, ou appuie sur + pour en ajouter un."}</p>`;
+  return sections(l.map(e => { const p = perfs(e.id), m = mesure(p), x = p.at(-1);
+    return {g:groupe(e), html:`<button class="rang" data-a="exercice" data-v="${e.id}" style="min-height:72px"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:66px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
 }
 function listeChoix(){
   const q = net(cherche), ok = n => net(n).includes(q), ici = cours.exos.map(x => x.ex), r = (a, v, n, i) => `<button class="rang" data-a="${a}" data-v="${esc(v)}"><span class="t">${esc(n)}${i ? `<span class="doux">${i}</span>` : ""}</span></button>`;
   const dedans = cours.exos.map((x, i) => [x, i]).filter(([x]) => ok(exo(x.ex).nom)), miens = parRecence().filter(e => !ici.includes(e.id) && ok(e.nom));
-  const connus = exercices.map(e => net(e.nom)), sug = SUGGESTIONS.filter(n => ok(n) && !connus.includes(net(n)));
-  const exact = !q || connus.includes(q) || SUGGESTIONS.some(n => net(n) === q);
-  return (exact ? "" : `<button class="rang acc" data-a="creer" data-v="${esc(cherche.trim())}">Créer « ${esc(cherche.trim())} »</button>`)
-    + (dedans.length ? `<h2 class="sous">Dans cette séance</h2>` + dedans.map(([x, i]) => r("aller", i, exo(x.ex).nom, pl(x.series.length, "série"))).join("") : "")
-    + (miens.length ? `<h2 class="sous">Tes exercices</h2>` + miens.map(e => r("prendre", e.id, e.nom, e.d ? quand(e.d) + " : " + resume(perfs(e.id).at(-1).series) : "")).join("") : "")
-    + (sug.length ? `<h2 class="sous">Suggestions</h2>` + sug.map(n => r("creer", n, n)).join("") : "");
+  const connus = exercices.map(e => net(e.nom)), sug = SUGGESTIONS.filter(s => ok(s.nom) && !connus.includes(net(s.nom)));
+  const exact = !q || connus.includes(q) || SUGGESTIONS.some(s => net(s.nom) === q);
+  const lignes = [...miens.map(e => ({g:groupe(e), html:r("prendre", e.id, e.nom, e.d ? quand(e.d) + " : " + resume(perfs(e.id).at(-1).series) : "")})), ...sug.map(s => ({g:s.g, html:r("creer", s.nom, s.nom)}))].filter(x => !filtre || x.g === filtre);
+  return (exact ? "" : `<button class="rang acc" data-a="nouvelExo" data-v="${esc(cherche.trim())}">Créer « ${esc(cherche.trim())} »</button>`)
+    + (dedans.length && !filtre ? `<h2 class="sous">Dans cette séance</h2>` + dedans.map(([x, i]) => r("aller", i, exo(x.ex).nom, pl(x.series.length, "série"))).join("") : "")
+    + (sections(lignes) || (exact ? `<p class="doux" style="margin-top:18px">Rien d’autre ici. Écris un nom dans la recherche pour créer un exercice.</p>` : ""));
 }
 function rappel(texte){
   if (!seances.length) return "";
@@ -326,7 +348,7 @@ function dessiner(){
   $("nav").innerHTML = "<div>" + NAV.map(([n, t, d]) => `<button data-a="${n}" ${n === actif ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join("") + "</div>";
   if (vue.nom === "seance") $("series").scrollTop = brouillon.modif === null ? 1e6 : brouillon.modif * 46;
 }
-function aller(nom, i){ vue = {nom, id:i}; cherche = ""; dessiner(); scrollTo(0, 0); }
+function aller(nom, i){ vue = {nom, id:i}; cherche = ""; filtre = ""; dessiner(); scrollTo(0, 0); }
 function info(t){ $("info").textContent = t; $("info").classList.add("vu"); clearTimeout(info.t); info.t = setTimeout(() => $("info").classList.remove("vu"), 2400); }
 function boite(html){ $("boite").innerHTML = html; if (!$("boite").open) $("boite").showModal(); }
 const fermer = () => $("boite").open && $("boite").close();
@@ -336,9 +358,9 @@ function demander(titre, texte, oui){
   return new Promise(r => reponse = r);
 }
 $("boite").addEventListener("close", () => { reponse?.(false); reponse = null; });
-function demanderNom(titre, nom, action){
-  boite(`<form id="fnom" data-f="${action}"><h2>${titre}</h2><input class="champ" id="nom" maxlength="60" autocomplete="off" aria-label="Nom de l’exercice" placeholder="Nom de l’exercice" value="${esc(nom)}" style="margin-top:14px;background:var(--touche)"><p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
-  $("nom").focus();
+function demanderNom(titre, nom, action, g = ""){
+  boite(`<form id="fnom" data-f="${action}"><h2>${titre}</h2><input class="champ" id="nom" maxlength="60" autocomplete="off" aria-label="Nom de l’exercice" placeholder="Nom de l’exercice" value="${esc(nom)}" style="margin-top:14px;background:var(--touche)"><fieldset><legend>Groupe musculaire</legend>${Object.keys(GROUPES).map(x => `<label><input type="radio" name="groupe" value="${x}" ${x === g ? "checked" : ""}><span>${x}</span></label>`).join("")}</fieldset><p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
+  if (!nom) $("nom").focus();
 }
 
 /* ---------- Séance ---------- */
@@ -352,10 +374,10 @@ function prendre(ex){
   if (i < 0) { cours.exos = cours.exos.filter(x => x.series.length); i = cours.exos.push({ex, series:[]}) - 1; }
   cours.cur = i; garder(); preparer(); aller("seance");
 }
-function creer(nom){
+function creer(nom, g){
   nom = maj(nom.trim().replace(/\s+/g, " "));
   let e = exercices.find(x => net(x.nom) === net(nom));
-  if (!e) { e = {id:id(), nom}; exercices.push(e); poser("exercices", e); }
+  if (!e) { e = {id:id(), nom, groupe:g || deduit(nom) || "Autres"}; exercices.push(e); poser("exercices", e); }
   return e;
 }
 function lireSaisie(){
@@ -380,7 +402,7 @@ async function importer(f){
   try {
     const o = JSON.parse(await f.text()); if (o.app !== "muscu") throw 0; copie = Number(o.date) || null;
     const n = (v, a, b) => { v = Number(v); if (!(v >= a && v <= b)) throw 0; return v; };
-    ex = o.exercices.map(e => ({id:String(e.id), nom:String(e.nom).slice(0, 60) || "Exercice"}));
+    ex = o.exercices.map(e => ({id:String(e.id), nom:String(e.nom).slice(0, 60) || "Exercice", ...(Object.hasOwn(GROUPES, e.groupe) ? {groupe:e.groupe} : {})}));
     se = o.seances.map(s => ({id:String(s.id), date:n(s.date, 0, 9e15), modif:n(s.modif || s.date, 0, 9e15), exos:s.exos.map(e => ({ex:String(e.ex), series:e.series.map(x => ({kg:n(x.kg, 0, 1000), reps:Math.round(n(x.reps, 1, 999))}))})).filter(e => e.series.length)})).filter(s => s.exos.length);
   } catch { return info("Ce fichier n’est pas une sauvegarde Muscu"); }
   if (!await demander("Restaurer cette sauvegarde ?", `Elle contient ${pl(se.length, "séance")}. Elles s’ajoutent aux tiennes. Si une séance existe déjà, la version modifiée en dernier est gardée.`, "Restaurer")) return;
@@ -448,8 +470,10 @@ const A = {
   },
   metrique(v){ metrique = v; dessiner(); },
   mois(v){ mois = new Date(mois.getFullYear(), mois.getMonth() + +v, 1); dessiner(); },
-  ajouter: () => demanderNom("Ajouter un exercice", cherche, "ajout"),
-  renommer: () => demanderNom("Renommer l’exercice", exo(vue.id).nom, "renom"),
+  ajouter: () => demanderNom("Ajouter un exercice", cherche.trim(), "ajout", filtre),
+  renommer: () => demanderNom("Modifier l’exercice", exo(vue.id).nom, "renom", groupe(exo(vue.id))),
+  nouvelExo: v => demanderNom("Créer un exercice", maj(v), "creation", filtre),
+  filtrer(v){ filtre = v; const x = $("puces").scrollLeft; $("puces").innerHTML = puces(); $("puces").scrollLeft = x; lister(); },
   async supExo(){
     const i = vue.id;
     if (!await demander("Supprimer cet exercice ?", "Il n’a aucune série enregistrée.", "Supprimer")) return;
@@ -462,7 +486,7 @@ const A = {
   exporter, restaurer: () => $("fichier").click()
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
-document.addEventListener("input", e => { if (e.target.id === "q") { cherche = e.target.value; $("liste").innerHTML = vue.nom === "choix" ? listeChoix() : listeExos(); } });
+document.addEventListener("input", e => { if (e.target.id === "q") { cherche = e.target.value; lister(); } });
 document.addEventListener("focusin", e => { if (e.target.matches(".val input")) setTimeout(() => e.target.select(), 0); });
 document.addEventListener("change", async e => {
   if (e.target.id === "fichier") { const f = e.target.files[0]; e.target.value = ""; if (f) { fermer(); importer(f); } }
@@ -477,11 +501,11 @@ document.addEventListener("change", async e => {
 });
 document.addEventListener("submit", e => {
   e.preventDefault(); if (e.target.id !== "fnom") return;
-  const nom = $("nom").value.trim().replace(/\s+/g, " "), autre = exercices.find(x => net(x.nom) === net(nom)), renom = e.target.dataset.f === "renom";
-  const err = !nom ? "Écris un nom." : autre && !(renom && autre.id === vue.id) ? "Cet exercice existe déjà." : "";
+  const nom = $("nom").value.trim().replace(/\s+/g, " "), autre = exercices.find(x => net(x.nom) === net(nom)), action = e.target.dataset.f, renom = action === "renom", g = e.target.querySelector("[name=groupe]:checked")?.value || deduit(nom);
+  const err = !nom ? "Écris un nom." : autre && !(renom && autre.id === vue.id) ? "Cet exercice existe déjà." : !g ? "Choisis un groupe musculaire." : "";
   if (err) { $("err").textContent = err; $("err").hidden = false; return; }
   fermer();
-  if (renom) { const x = exo(vue.id); x.nom = nom; poser("exercices", x); dessiner(); } else { creer(nom); aller("exercices"); }
+  if (renom) { const x = exo(vue.id); x.nom = nom; x.groupe = g; poser("exercices", x); dessiner(); } else if (action === "creation") prendre(creer(nom, g).id); else { creer(nom, g); aller("exercices"); }
 });
 let larg = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== larg) { larg = innerWidth; if (!/seance|choix/.test(vue.nom)) dessiner(); } });

@@ -1,6 +1,6 @@
 // Fait fonctionner l'app sans réseau.
 // Avec internet : prend toujours la dernière version en ligne. Sans internet : utilise la copie gardée.
-const CACHE = "muscu-v2";
+const CACHE = "muscu-v3";
 const FICHIERS = ["./", "index.html", "manifest.webmanifest", "barlow-condensed-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
