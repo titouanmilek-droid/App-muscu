@@ -200,6 +200,8 @@ function perfs(ex, avant = Infinity, sauf = null){
 // Sans charge (tractions, pompes), on suit le nombre de répétitions
 const mesure = p => p.some(x => x.kg > 0) ? {cle:"rm", u:"kg", nom:"1RM estimé"} : {cle:"reps", u:"rép.", nom:"Répétitions max"};
 const val = (x, c) => c === "rm" ? Math.round(x.rm) : x[c];
+// Répétitions faites à la charge la plus lourde de la séance
+const repsMax = x => Math.max(...x.series.filter(s => s.kg === x.kg).map(s => s.reps));
 const ecrit = s => s.kg ? `${fr(s.kg)} kg × ${s.reps}` : pl(s.reps, "répétition");
 function resume(series){
   const g = [];
@@ -307,9 +309,12 @@ const VUES = {
     const lien = `<button class="lien ligne" data-a="exercices" style="gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Exercices</button>`;
     const gerer = e.propose ? "" : `<div class="ligne m" style="margin-top:16px"><button class="t2" data-a="renommer">Modifier le nom ou le groupe</button>${p.length || cours?.exos.some(x => x.ex === e.id) || SUGGESTIONS.some(s => net(s.nom) === net(e.nom)) ? "" : `<button class="t2" data-a="supExo">Supprimer</button>`}</div>`;
     if (!p.length) return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p><p style="margin-top:14px">Tu n’as pas encore fait cet exercice. Ta courbe apparaîtra ici après l’avoir noté dans une séance.</p></div>${gerer}</div>`;
-    const g = gain(p, c), v = p.map(x => val(x, c)), haut = Math.max(...v), rec = p.findIndex(x => val(x, c) === haut);
+    const g = gain(p, c), v = p.map(x => val(x, c)), haut = Math.max(...v);
+    // à charge égale, le record est la séance avec le plus de répétitions
+    const lourds = p.filter(x => val(x, c) === haut), rec = p.indexOf(c === "kg" ? lourds.reduce((a, b) => repsMax(b) > repsMax(a) ? b : a) : lourds[0]);
+    const avec = x => `${fr(val(x, c))} ${m.u}${c === "kg" ? ` × ${repsMax(x)}` : ""}`;
     return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p>${poids ? `<div class="bascule"><button data-a="metrique" data-v="rm" aria-pressed="${c === "rm"}">1RM estimé</button><button data-a="metrique" data-v="kg" aria-pressed="${c === "kg"}">Charge max</button></div>` : `<p class="doux">Répétitions max par série</p>`}
-</div><div class="m"><div class="carte" style="margin-top:14px"><div class="tete"><span class="n" style="font-size:46px;white-space:nowrap">${fr(v.at(-1))} ${m.u}</span>${badge(g, m.u)}</div>${rec < p.length - 1 ? `<p class="doux" style="padding:4px 16px 0">Record : ${fr(haut)} ${m.u}, le ${court(p[rec].date)}</p>` : ""}${courbe(p, c)}</div></div>
+</div><div class="m"><div class="carte" style="margin-top:14px"><div class="tete"><span class="n" style="font-size:46px;white-space:nowrap">${avec(p.at(-1))}</span>${badge(g, m.u)}</div>${rec < p.length - 1 ? `<p class="doux" style="padding:4px 16px 0">Record : ${avec(p[rec])}, le ${court(p[rec].date)}</p>` : ""}${c === "kg" ? `<p class="doux" style="padding:4px 16px 0">Charge la plus lourde × ${repsMax(p.at(-1)) > 1 ? "répétitions" : "répétition"}</p>` : ""}${courbe(p, c)}</div></div>
       <div class="panneau" style="margin-top:20px"><h2 style="font-size:22px;margin-bottom:10px">Performances</h2>${p.map((x, i) => `<button class="rang ${i === rec && p.length > 1 ? "rec" : ""}" data-a="detail" data-v="${x.seance}"><span class="doux" style="width:66px">${court(x.date)}</span><span class="t">${resume(x.series)}</span>${i === rec && p.length > 1 ? `${ETOILE}<span class="acc">Record</span>` : ""}</button>`).reverse().join("")}</div>${gerer}</div>`;
   },
 
@@ -344,20 +349,20 @@ const nbSeries = s => s.exos.reduce((t, e) => t + e.series.length, 0);
 function parRecence(){ const d = {}; for (const s of seances) for (const e of s.exos) d[e.ex] = s.date; return exercices.map(e => ({...e, d:d[e.id] || 0})).sort((a, b) => b.d - a.d || a.nom.localeCompare(b.nom, "fr")); }
 const puces = () => ["", ...Object.keys(GROUPES)].map(g => `<button data-a="filtrer" data-v="${g}" aria-pressed="${g === filtre}">${g || "Tous"}</button>`).join("");
 // Range des lignes {g, html} sous le titre de leur groupe
-const sections = l => Object.keys(GROUPES).map((g, i) => { const x = l.filter(y => y.g === g); return x.length ? `<div class="sous c${i % 3}"><h2>${g}</h2><span aria-label="exercices déjà faits">${x.filter(y => y.fait).length} / ${x.length}</span></div>` + x.map(y => y.html).join("") : ""; }).join("");
+const sections = l => Object.keys(GROUPES).map((g, i) => { const x = l.filter(y => y.g === g); return x.length ? `<div class="sous c${i % 3}"><h2>${g}</h2></div>` + x.map(y => y.html).join("") : ""; }).join("");
 function listeExos(){
   const connus = exercices.map(e => net(e.nom)), tous = [...parRecence(), ...SUGGESTIONS.filter(s => !connus.includes(net(s.nom))).map(s => exo("s:" + s.nom))];
   const l = tous.filter(e => net(e.nom).includes(net(cherche)) && (!filtre || groupe(e) === filtre));
   if (!l.length) return `<p class="doux" style="margin-top:18px">${filtre && !cherche ? "Aucun exercice dans ce groupe pour l’instant." : "Aucun exercice trouvé. Appuie sur + pour l’ajouter."}</p>`;
   return sections(l.map(e => { const p = perfs(e.id), m = mesure(p), x = p.at(-1);
-    return {g:groupe(e), fait:!!x, html:`<button class="rang" data-a="exercice" data-v="${esc(e.id)}"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:70px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
+    return {g:groupe(e), html:`<button class="rang" data-a="exercice" data-v="${esc(e.id)}"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:70px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
 }
 function listeChoix(){
   const q = net(cherche), ok = n => net(n).includes(q), ici = cours.exos.map(x => x.ex), r = (a, v, n, i) => `<button class="rang" data-a="${a}" data-v="${esc(v)}"><span class="t">${esc(n)}${i ? `<span class="doux">${i}</span>` : ""}</span></button>`;
   const dedans = cours.exos.map((x, i) => [x, i]).filter(([x]) => ok(exo(x.ex).nom)), miens = parRecence().filter(e => !ici.includes(e.id) && ok(e.nom));
   const connus = exercices.map(e => net(e.nom)), sug = SUGGESTIONS.filter(s => ok(s.nom) && !connus.includes(net(s.nom)));
   const exact = !q || connus.includes(q) || SUGGESTIONS.some(s => net(s.nom) === q);
-  const lignes = [...miens.map(e => ({g:groupe(e), fait:!!e.d, html:r("prendre", e.id, e.nom, e.d ? quand(e.d) + " : " + resume(perfs(e.id).at(-1).series) : "")})), ...sug.map(s => ({g:s.g, html:r("creer", s.nom, s.nom)}))].filter(x => !filtre || x.g === filtre);
+  const lignes = [...miens.map(e => ({g:groupe(e), html:r("prendre", e.id, e.nom, e.d ? quand(e.d) + " : " + resume(perfs(e.id).at(-1).series) : "")})), ...sug.map(s => ({g:s.g, html:r("creer", s.nom, s.nom)}))].filter(x => !filtre || x.g === filtre);
   return (exact ? "" : `<button class="rang rec acc" data-a="nouvelExo" data-v="${esc(cherche.trim())}">Créer « ${esc(cherche.trim())} »</button>`)
     + (dedans.length && !filtre ? `<div class="sous"><h2>Dans cette séance</h2></div>` + dedans.map(([x, i]) => r("aller", i, exo(x.ex).nom, pl(x.series.length, "série"))).join("") : "")
     + (sections(lignes) || (exact ? `<p class="doux" style="margin-top:18px">Rien d’autre ici. Écris un nom dans la recherche pour créer un exercice.</p>` : ""));
