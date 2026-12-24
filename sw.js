@@ -1,7 +1,7 @@
 // Fait fonctionner l'app sans réseau.
 // Avec internet : prend toujours la dernière version en ligne. Sans internet : utilise la copie gardée.
-const CACHE = "muscu-v10";
-const FICHIERS = ["./", "index.html", "manifest.webmanifest", "barlow-condensed-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
+const CACHE = "muscu-v11";
+const FICHIERS = ["./", "index.html", "manifest.webmanifest", "nunito.woff2", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

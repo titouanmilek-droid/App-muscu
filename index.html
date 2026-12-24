@@ -5,7 +5,7 @@
 <title>Muscu</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14151a">
+<meta name="theme-color" content="#0F0F11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Muscu">
@@ -14,79 +14,92 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <style>
-@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-700.woff2) format("woff2");font-display:swap}
-/* Couleurs de l'app : change --accent pour remplacer le corail */
-:root{color-scheme:dark;--bg:#14151a;--panneau:#1e2027;--champ:#262932;--touche:#343741;--trait:#2c2f38;--ink:#f4f4f7;--doux:#a9acb9;--accent:#ff7a63;--surAccent:#1b0d0a;
+@font-face{font-family:Nunito;font-weight:200 1000;src:url(nunito.woff2) format("woff2");font-display:swap}
+/* Palette de l'app. Les couleurs en O (ombre) font le relief des boutons */
+:root{color-scheme:dark;--bg:#0F0F11;--carte:#1C1C22;--trait:#34343E;--ink:#FFFFFF;--doux:#B4B4C0;
+  --accent:#FF5722;--accentO:#B8360D;--choix:#D9430F;--choixO:#8F2A0A;--rouge:#E8322A;--rougeO:#A11C16;--ambre:#FFC107;--ambreO:#B88700;--fondAmbre:#332A10;--touche:#3A3A46;--toucheO:#25252E;
   --haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--ink);background:var(--bg);font:700 16px/1.3 Nunito,ui-rounded,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 #app{max-width:560px;margin:auto;min-height:100dvh}
 h1,h2,h3,p{margin:0}
-h1,.n{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}
-h1{font-size:40px;overflow-wrap:anywhere}
+h1,h2,.n{font-weight:900;line-height:1.1}
+h1{font-size:32px;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;text-align:inherit}
-:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .doux{color:var(--doux);font-size:15px}
-.acc{color:var(--accent);font-weight:600}
-.page{padding-top:calc(var(--haut) + 22px);padding-bottom:calc(var(--bas) + 96px)}
-.accueil{padding-bottom:calc(var(--bas) + 172px)}
-.m{padding-inline:20px}
+.acc{color:var(--ambre);font-weight:900}
+.page{padding-top:calc(var(--haut) + 18px);padding-bottom:calc(var(--bas) + 112px)}
+.accueil{padding-bottom:calc(var(--bas) + 188px)}
+.m,.panneau{padding-inline:16px}
 .ligne{display:flex;align-items:center;gap:12px}
 .entre{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.grand{font-size:80px;white-space:nowrap}
-.panneau{background:var(--panneau);padding:4px 20px}
-.rang{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding-block:8px;border-bottom:1px solid var(--trait)}
-.panneau .rang{border-color:var(--touche)}
-.rang:last-child{border-bottom:0}
-.rang>.t{flex:1;overflow-wrap:anywhere}
-.rang .t .doux{display:block;font-size:14px}
-.rang .n{font-size:27px;white-space:nowrap}
-.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:16px;background:var(--accent);color:var(--surAccent);font-weight:600;font-size:18px}
-.cta:active,.t2:active,.pas:active{opacity:.75}
-.t2{min-height:46px;padding:0 16px;border-radius:14px;background:var(--champ);font-weight:600;font-size:15px}
-.lien{min-height:46px;color:var(--accent);font-weight:600}
-.champ{width:100%;height:50px;border:0;border-radius:14px;background:var(--champ);padding:0 16px;font-size:16px}
+/* Cartes */
+.carte,.rang{background:var(--carte);border:2px solid var(--trait);border-bottom-width:5px;border-radius:20px}
+.carte{display:block;width:100%;overflow:hidden}
+.rang{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:7px 16px;margin-bottom:10px}
+button.rang:active{border-bottom-width:2px;margin-top:3px}
+.rang>.t{flex:1;overflow-wrap:anywhere;font-weight:800;font-size:17px;line-height:1.2}
+.rang .t .doux{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.rang .n{font-size:22px;white-space:nowrap}.rang .acc{white-space:nowrap}
+.rec{border-color:var(--ambre);background:var(--fondAmbre)}
+.tete{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+.grand{font-size:56px;line-height:1;white-space:nowrap}
+.badge{padding:6px 12px;border-radius:14px;background:var(--ambre);color:var(--bg);font-weight:900;font-size:15px}.badge.gris{background:var(--touche);color:var(--ink)}
+.bulle{position:relative;flex:1;overflow:visible;padding:12px 16px}.bulle svg{position:absolute;left:-15px;top:calc(50% - 11px)}.bulle h1{font-size:23px;margin-top:2px}
+/* Boutons en relief */
+.cta,.t2,.pas,.fl,.puces button,.bascule button,fieldset span{font-weight:900;text-align:center;box-shadow:0 5px 0 var(--o);--o:var(--toucheO)}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-bottom:5px;border-radius:18px;background:var(--accent);--o:var(--accentO);font-size:20px}
+.t2{min-height:46px;margin-bottom:5px;padding:0 16px;border-radius:16px;background:var(--touche);font-size:16px}
+.fort{background:var(--choix);--o:var(--choixO)}
+.cta:active,.t2:active,.pas:active,.fl:active,.puces button:active,.bascule button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--o)}
+.lien{min-height:46px;color:var(--accent);font-weight:900}
+.champ{width:100%;height:50px;border:2px solid var(--trait);border-radius:16px;background:var(--carte);padding:0 16px;font-size:16px}
 .champ::placeholder{color:var(--doux);opacity:1}
-/* Bandeau qui sépare les groupes musculaires */
-.sous{font:700 27px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:30px -20px 6px;padding:12px 20px;background:var(--champ);color:var(--accent)}
-.sous:first-child{margin-top:16px}.rang:has(+.sous){border-bottom:0}
-.puces{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:2px 20px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
-.puces button,fieldset span{flex:none;display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:var(--champ);font-weight:600;font-size:15px}
-.puces [aria-pressed=true],fieldset input:checked+span{background:var(--accent);color:var(--surAccent)}
-fieldset{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0 0 8px;color:#d3d5dd;font-size:15px}
-fieldset label{position:relative}fieldset span{background:var(--touche)}fieldset input{position:absolute;inset:0;opacity:0;margin:0}fieldset input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
-svg{display:block}
+/* Bandeau de chaque groupe musculaire */
+.sous{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 14px;padding:11px 16px;border-radius:18px;background:var(--touche);box-shadow:0 5px 0 var(--toucheO);font-weight:800;font-size:18px}
+.sous h2{font-size:22px}.sous:first-child{margin-top:12px}
+.c0{background:var(--accent);box-shadow:0 5px 0 var(--accentO)}.c1{background:var(--rouge);box-shadow:0 5px 0 var(--rougeO)}.c2{background:var(--ambre);box-shadow:0 5px 0 var(--ambreO);color:var(--bg)}
+.puces{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 7px;scrollbar-width:none}.puces::-webkit-scrollbar{display:none}
+.puces button,fieldset span{flex:none;display:grid;place-items:center;min-height:42px;padding:0 15px;border-radius:14px;background:var(--touche);font-weight:800;font-size:15px}
+.puces [aria-pressed=true],fieldset input:checked+span,.bascule [aria-pressed=true]{background:var(--choix);--o:var(--choixO)}
+fieldset{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:11px 8px}legend{padding:0 0 8px;color:var(--doux);font-size:15px}
+fieldset label{position:relative}fieldset input{position:absolute;inset:0;opacity:0;margin:0}fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+svg{display:block;flex:none}
 nav,.bas{position:fixed;left:0;right:0;bottom:0;background:var(--bg);z-index:2}
-nav div{max-width:560px;margin:auto;padding:8px 20px calc(var(--bas) + 10px);display:grid;grid-template-columns:repeat(3,1fr)}
-nav button{height:54px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;color:var(--doux)}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav [aria-current]{color:var(--ink);font-weight:600}nav [aria-current] svg{stroke:var(--accent)}
-.bas{bottom:calc(var(--bas) + 72px)}.bas div{max-width:560px;margin:auto;padding:12px 20px 6px}
+nav{border-top:2px solid var(--trait)}
+nav div{max-width:560px;margin:auto;padding:8px 16px calc(var(--bas) + 8px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button{height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:800;color:var(--doux);border:2px solid transparent;border-radius:16px}
+nav svg{width:26px;height:26px;fill:#8A8A98}
+nav [aria-current]{color:var(--ink);border-color:var(--accent);background:#3A1A12}nav [aria-current] svg{fill:var(--accent)}
+.bas{bottom:calc(var(--bas) + 76px)}.bas div{max-width:560px;margin:auto;padding:10px 16px 9px}
 /* Séance en cours */
-.seance{height:100dvh;display:flex;flex-direction:column;padding-top:calc(var(--haut) + 8px)}
-.series{flex:1;overflow-y:auto;margin-top:8px}
-.series .rang{min-height:46px;padding-block:4px}.series .n{font-size:25px}
-.series .choisi{background:var(--champ);margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px)}
-.saisie{background:var(--panneau);border-radius:28px 28px 0 0;padding:16px 20px calc(var(--bas) + 12px);display:grid;gap:12px}
-.pas{width:64px;height:64px;border-radius:18px;background:var(--touche);font-size:30px;text-align:center;flex:none}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo button{min-height:46px;text-align:center;font-weight:600}.duo button:first-child{color:var(--accent)}
+.seance{height:100dvh;display:flex;flex-direction:column;padding-top:calc(var(--haut) + 4px)}
+.seance h1{font-size:29px}
+.series{flex:1;overflow-y:auto;padding-top:12px;scrollbar-width:none}
+.series .rang{min-height:54px;padding-block:3px;margin-bottom:8px}.series .n{font-size:21px}
+.series .choisi{border-color:var(--ink);background:var(--touche)}
+.saisie{background:var(--carte);border-top:2px solid var(--trait);border-radius:28px 28px 0 0;padding:12px 16px calc(var(--bas) + 8px);display:grid;gap:14px}
+.saisie h2{font-size:18px}.saisie .lien{min-height:32px}
+.pas{width:68px;height:60px;border-radius:18px;background:var(--touche);font-size:32px;flex:none;--o:var(--toucheO)}
 .val{text-align:center;flex:1}
-.val input{width:100%;border:0;background:none;text-align:center;font-size:68px;height:70px;padding:0;border-radius:12px}
-@media(max-height:700px){.pas{height:54px}.val input{font-size:52px;height:52px}.saisie{gap:8px;padding-top:12px}.seance h1{font-size:32px}}
-/* Bascule, calendrier, fenêtre */
-.bascule{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--champ);margin-top:14px}
-.bascule button{height:44px;border-radius:11px;text-align:center;font-weight:600;font-size:15px}.bascule [aria-pressed=true]{background:#4a4e5b}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:15px;margin-top:6px}
-.cal>*{height:42px;display:grid;place-items:center;justify-self:center;width:40px;border-radius:21px;text-align:center}
-.cal .j{height:24px;font-size:13px;color:var(--doux)}.cal .f{background:var(--accent);color:var(--surAccent);font-weight:600}.cal .a{border:2px solid var(--ink)}.cal .v{color:#8b8e9b}
-.fl{width:46px;height:46px;border-radius:14px;background:var(--champ);text-align:center;font-size:22px}.fl:disabled{opacity:.35}
-dialog{border:0;padding:24px 20px;width:min(400px,calc(100vw - 32px));border-radius:24px;background:var(--panneau);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-dialog h2{font-size:20px}dialog p{margin-top:8px;color:#d3d5dd}
-.pile{display:grid;gap:10px;margin-top:18px}.pile .t2{min-height:52px;text-align:center;background:var(--touche)}
-#info{position:fixed;left:50%;top:calc(var(--haut) + 12px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.val input{width:100%;border:0;background:none;text-align:center;font-size:54px;height:56px;padding:0;border-radius:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo button{min-height:44px;text-align:center;font-weight:800;font-size:15px}.duo button:first-child{color:#FF7A70}
+@media(max-height:700px){.pas{height:50px}.val input{font-size:42px;height:44px}.saisie{gap:9px;padding-top:9px}.seance h1{font-size:25px}}
+.bascule{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 20px}
+.bascule button{height:44px;border-radius:14px;background:var(--touche);font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center;font-weight:900;margin-top:12px}
+.cal>*{height:38px;display:grid;place-items:center;justify-self:center;width:40px;border-radius:13px;text-align:center;border:2px solid transparent}
+.cal .j{height:20px;font-size:13px;font-weight:800;color:var(--doux)}.cal .f{background:var(--accent);color:var(--bg);box-shadow:0 4px 0 var(--accentO)}.cal .a{border-color:var(--ambre)}.cal .v{color:#8A8A98}
+.fl{width:46px;height:42px;border-radius:14px;background:var(--touche);font-size:24px;line-height:1}.fl:disabled{opacity:.4}
+dialog{border:2px solid var(--trait);border-bottom-width:6px;padding:22px 18px;width:min(400px,calc(100vw - 32px));border-radius:26px;background:var(--carte);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog h2{font-size:22px}dialog p{margin-top:8px;color:var(--doux)}dialog p.acc{color:var(--ambre)}
+dialog .champ{background:var(--bg)}
+.pile{display:grid;gap:12px;margin-top:20px}.pile .t2{min-height:50px;margin:0 0 5px}.pile .cta{margin:0 0 3px}
+#info{position:fixed;left:50%;top:calc(var(--haut) + 10px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:900;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #info.vu{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -202,6 +215,17 @@ function gain(p, c){
 }
 const signe = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fr(Math.abs(n));
 
+/* ---------- Mascotte et étoile ---------- */
+const mascotte = (l, fiere) => `<svg width="${l}" height="${Math.round(l * 1.21)}" viewBox="8 0 104 126" role="img" aria-label="Mascotte kettlebell">
+<path d="M38 50 L32 24 Q31 9 46 9 H74 Q89 9 88 24 L82 50" fill="none" stroke="#B8360D" stroke-width="13" stroke-linejoin="round"/><path d="M37 24 Q36 11 47 9" fill="none" stroke="#FF5722" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="60" cy="80" rx="46" ry="42" fill="#B8360D"/><ellipse cx="60" cy="76" rx="46" ry="40" fill="#FF5722"/><path d="M17 63 Q60 42 103 63 L105 72 Q60 51 15 72 Z" fill="#FFC107"/>
+<g fill="#fff"><ellipse cx="44" cy="79" rx="10" ry="11"/><ellipse cx="76" cy="79" rx="10" ry="11"/></g><g fill="#0F0F11"><circle cx="46" cy="80" r="5.5"/><circle cx="74" cy="80" r="5.5"/></g><g fill="#fff"><circle cx="48" cy="77.5" r="2"/><circle cx="76" cy="77.5" r="2"/></g>
+${fiere ? `<path d="M33 60 L51 66 M87 60 L69 66 M46 95 Q60 105 74 95" fill="none" stroke="#5A1203" stroke-width="5" stroke-linecap="round"/>` : `<path d="M44 92 Q60 112 76 92 Z" fill="#5A1203" stroke="#5A1203" stroke-width="4" stroke-linejoin="round"/><path d="M52 100 Q60 95 68 100 Q60 106 52 100 Z" fill="#FF3B30"/>`}</svg>`;
+const ETOILE = `<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9z" fill="var(--ambre)" stroke="var(--ambre)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const FAIT = `<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--accent)"/><path d="M8 14.5l4.2 4.2L20 10.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const accueillir = (petit, titre) => `<div class="ligne m" style="gap:16px">${mascotte(104)}<div class="carte bulle"><svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M16 1L2 11l14 10" fill="var(--carte)" stroke="var(--trait)" stroke-width="2" stroke-linejoin="round"/></svg><p class="doux" style="font-size:14px">${petit}</p><h1>${titre}</h1></div></div>`;
+const badge = (g, u) => g ? `<span class="badge ${g.n > 0 ? "" : "gris"}">${g.n ? signe(g.n) + " " + u : "Stable"} ${g.t}</span>` : "";
+
 /* ---------- Courbes ---------- */
 function points(p, c, x0, x1, y0, y1, min, max){
   const a = p[0].date, z = p.at(-1).date;
@@ -209,28 +233,28 @@ function points(p, c, x0, x1, y0, y1, min, max){
 }
 function mini(p, c){
   const q = p.slice(-10); if (q.length < 2) return "";
-  const v = q.map(x => val(x, c)), pt = points(q, c, 3, 59, 4, 26, Math.min(...v), Math.max(...v));
-  return `<svg width="62" height="30" aria-hidden="true"><path d="M${pt.join("L")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const v = q.map(x => val(x, c)), pt = points(q, c, 4, 48, 5, 23, Math.min(...v), Math.max(...v));
+  return `<svg width="52" height="28" aria-hidden="true"><path d="M${pt.join("L")}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
-const largeur = () => Math.min(innerWidth, 560);
+const largeur = () => Math.min(innerWidth, 560) - 36;   // intérieur d’une carte
 function vague(p, c){
-  if (p.length < 2) return `<p class="doux m" style="padding-block:14px 22px">Ta courbe apparaîtra dès ta deuxième séance sur cet exercice.</p>`;
-  const L = largeur(), v = p.map(x => val(x, c)), pt = points(p, c, 0, L - 28, 22, 122, Math.min(...v), Math.max(...v)), [x, y] = pt.at(-1).split(" ");
-  return `<svg width="${L}" height="148" role="img" aria-label="Courbe, de ${fr(v[0])} à ${fr(v.at(-1))}"><path d="M${pt.join("L")}L${x} 148L0 148Z" fill="var(--accent)" opacity=".16"/><path d="M${pt.join("L")}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="4"/></svg>`;
+  if (p.length < 2) return `<p class="doux" style="padding:10px 16px 18px">Ta courbe apparaîtra dès ta deuxième séance sur cet exercice.</p>`;
+  const L = largeur(), v = p.map(x => val(x, c)), pt = points(p, c, 0, L - 28, 20, 100, Math.min(...v), Math.max(...v)), [x, y] = pt.at(-1).split(" ");
+  return `<svg width="${L}" height="122" role="img" aria-label="Courbe, de ${fr(v[0])} à ${fr(v.at(-1))}"><path d="M${pt.join("L")}L${x} 122L0 122Z" fill="var(--accent)" opacity=".2"/><path d="M${pt.join("L")}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="var(--accent)" stroke-width="6"/></svg>`;
 }
 function courbe(p, c){
   if (p.length < 2) return vague(p, c);
   const L = largeur(), v = p.map(x => val(x, c)), lo = Math.min(...v), hi = Math.max(...v);
   const pas = [1, 2, 5, 10, 20, 50, 100, 200].find(s => Math.ceil((hi + .01) / s) - Math.floor(lo / s) <= 4) || 500;
-  const min = Math.floor(lo / pas) * pas, max = Math.max(min + pas, Math.ceil(hi / pas) * pas), X0 = 58, X1 = L - 30;
+  const min = Math.floor(lo / pas) * pas, max = Math.max(min + pas, Math.ceil(hi / pas) * pas), X0 = 54, X1 = L - 28;
   const Y = n => 186 - (n - min) / (max - min) * 170;
   let g = "";
-  for (let n = min; n <= max; n += pas) g += `<path d="M52 ${Y(n)}H${L - 20}" stroke="var(--trait)"/><text x="42" y="${Y(n) + 5}" text-anchor="end">${n}</text>`;
+  for (let n = min; n <= max; n += pas) g += `<path d="M48 ${Y(n)}H${L - 14}" stroke="var(--trait)" stroke-width="2" stroke-linecap="round"/><text x="38" y="${Y(n) + 5}" text-anchor="end">${n}</text>`;
   const pt = points(p, c, X0, X1, 16, 186, min, max), a = p[0].date, z = p.at(-1).date;
   let d = `<text x="${X0 - 6}" y="214">${court(a)}</text>`;
-  if (ecart(a) !== ecart(z)) d += `<text x="${L - 20}" y="214" text-anchor="end">${court(z)}</text>`;
+  if (ecart(a) !== ecart(z)) d += `<text x="${L - 14}" y="214" text-anchor="end">${court(z)}</text>`;
   if (z - a > 14 * 864e5) d += `<text x="${(X0 + X1) / 2}" y="214" text-anchor="middle">${court((a + z) / 2)}</text>`;
-  return `<svg width="${L}" height="224" role="img" aria-label="Courbe de progression, de ${fr(v[0])} à ${fr(v.at(-1))}" style="margin-top:8px"><g fill="var(--doux)" font-size="13">${g}${d}</g><path d="M${pt.join("L")}L${X1} 186L${X0} 186Z" fill="var(--accent)" opacity=".16"/><path d="M${pt.join("L")}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${pt.map((q, i) => `<circle cx="${q.split(" ")[0]}" cy="${q.split(" ")[1]}" r="${i === pt.length - 1 ? 7 : p.length < 25 ? 3 : 0}" fill="${i === pt.length - 1 ? "var(--bg)" : "var(--accent)"}" stroke="var(--accent)" stroke-width="${i === pt.length - 1 ? 3.5 : 0}"/>`).join("")}</svg>`;
+  return `<svg width="${L}" height="224" role="img" aria-label="Courbe de progression, de ${fr(v[0])} à ${fr(v.at(-1))}" style="margin-top:8px"><g fill="var(--doux)" font-size="13" font-weight="800">${g}${d}</g><path d="M${pt.join("L")}L${X1} 186L${X0} 186Z" fill="var(--accent)" opacity=".2"/><path d="M${pt.join("L")}" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>${pt.map((q, i) => `<circle cx="${q.split(" ")[0]}" cy="${q.split(" ")[1]}" r="${i === pt.length - 1 ? 10 : 0}" fill="#fff" stroke="var(--accent)" stroke-width="${i === pt.length - 1 ? 6 : 0}"/>`).join("")}</svg>`;
 }
 
 /* ---------- Écrans ---------- */
@@ -238,18 +262,17 @@ let vue = {nom:"accueil"}, metrique = "rm", mois = null, brouillon = null, cherc
 const VUES = {
   accueil(){
     const bouton = `<div class="bas"><div><button class="cta" data-a="nouvelle">${cours ? "Reprendre la séance" : "Nouvelle séance"}</button></div></div>`;
-    const tete = `<p class="doux">${long(new Date())}</p>`;
-    if (!seances.length) return `<div class="page accueil m">${tete}<h1>Prêt pour ta première séance ?</h1>
-      <p style="margin-top:14px">Ajoute un exercice, note ta charge et tes répétitions. Tes courbes se construisent ensuite toutes seules.</p>
-      <button class="lien" data-a="fenSauvegarde" style="margin-top:18px">Restaurer une sauvegarde</button></div>${bouton}`;
+    if (!seances.length) return `<div class="page accueil">${accueillir(long(new Date()), "Prêt pour ta première séance ?")}
+      <div class="m"><p style="margin-top:22px;font-size:17px">Ajoute un exercice, note ta charge et tes répétitions. Tes courbes se construisent ensuite toutes seules.</p>
+      <button class="t2" data-a="fenSauvegarde" style="margin-top:20px">Restaurer une sauvegarde</button></div></div>${bouton}`;
     const l = exercices.map(e => { const p = perfs(e.id); if (!p.length) return null; const m = mesure(p); return {e, p, m, g:gain(p, m.cle), v:val(p.at(-1), m.cle)}; }).filter(Boolean);
     const recent = x => ecart(x.p.at(-1).date) <= 30, taux = x => x.g ? x.g.n / Math.max(1, x.v - x.g.n) : -9;
     l.sort((a, b) => recent(b) - recent(a) || (b.g?.n > 0) - (a.g?.n > 0) || (a.g?.n > 0 && b.g?.n > 0 ? taux(b) - taux(a) : b.p.at(-1).date - a.p.at(-1).date));
     const [t, ...reste] = l, d = seances.at(-1);
     const progres = t.g?.n > 0;
-    return `<div class="page accueil"><div class="m">${tete}<h1>${progres ? "Tu progresses : " + esc(t.e.nom[0].toLowerCase() + t.e.nom.slice(1)) : esc(t.e.nom)}</h1></div>${rappel()}
-      <button data-a="exercice" data-v="${t.e.id}" style="display:block;width:100%;margin-top:12px"><span class="m ligne" style="align-items:baseline;flex-wrap:wrap"><span class="n grand">${fr(t.v)} ${t.m.u}</span>${t.g ? `<span class="${progres ? "acc" : "doux"}">${t.g.n ? signe(t.g.n) + " " + t.m.u : "Stable"} ${t.g.t}</span>` : ""}</span><span class="doux m">${t.m.nom}</span>${vague(t.p, t.m.cle)}</button>
-      <div class="panneau">${reste.slice(0, 2).map(x => `<button class="rang" data-a="exercice" data-v="${x.e.id}"><span class="t">${esc(x.e.nom)}</span>${x.g?.n ? `<span class="${x.g.n > 0 ? "acc" : "doux"}">${signe(x.g.n)} ${x.m.u}</span>` : ""}<span class="n">${fr(x.v)} ${x.m.u}</span></button>`).join("")}
+    return `<div class="page accueil">${accueillir(long(new Date()), progres ? `Tu progresses en ${esc(t.e.nom[0].toLowerCase() + t.e.nom.slice(1))} !` : "On y retourne ?")}${rappel()}
+      <div class="m" style="margin-top:16px"><button class="carte" data-a="exercice" data-v="${t.e.id}"><span class="tete"><span class="n grand">${fr(t.v)} ${t.m.u}</span>${badge(t.g, t.m.u)}</span><span class="doux" style="display:block;padding:4px 16px 0">${esc(t.e.nom)}, ${t.m.nom[0] === "R" ? "répétitions max" : t.m.nom}</span>${vague(t.p, t.m.cle)}</button></div>
+      <div class="panneau" style="margin-top:14px">${reste.slice(0, 2).map(x => `<button class="rang" data-a="exercice" data-v="${x.e.id}"><span class="t">${esc(x.e.nom)}</span>${x.g?.n ? `<span class="${x.g.n > 0 ? "acc" : "doux"}">${signe(x.g.n)} ${x.m.u}</span>` : ""}<span class="n">${fr(x.v)} ${x.m.u}</span></button>`).join("")}
       <button class="rang" data-a="detail" data-v="${d.id}"><span class="t">Dernière séance<span class="doux">${pl(d.exos.length, "exercice")}, ${pl(nbSeries(d), "série")}</span></span><span class="doux">${quand(d.date)}</span></button></div></div>${bouton}`;
   },
 
@@ -264,31 +287,30 @@ const VUES = {
     let top = av.length ? Math.max(...av.map(x => poids ? x.rm : x.reps)) : Infinity;
     const lignes = c.series.map((s, i) => {
       const rec = f(s) > top + .01; if (rec) top = f(s);
-      return `<button class="rang ${mod === i ? "choisi" : ""}" data-a="modSerie" data-v="${i}" aria-label="Modifier la série ${i + 1}"><span class="doux" style="width:62px">Série ${i + 1}</span><span class="t n">${ecrit(s)}</span>${rec ? `<span class="acc">Record${poids ? " : " + Math.round(rm(s)) + " kg" : ""}</span>` : ""}</button>`;
+      return `<button class="rang ${rec ? "rec" : ""} ${mod === i ? "choisi" : ""}" data-a="modSerie" data-v="${i}" aria-label="Modifier la série ${i + 1}">${FAIT}<span class="t n">${ecrit(s)}</span>${rec ? `${ETOILE}<span class="acc">Record${poids ? " : " + Math.round(rm(s)) + " kg" : ""}</span>` : ""}</button>`;
     }).join("");
     return `<div class="seance"><div class="entre m"><span class="doux">${cours.edition ? "Modification, " + court(cours.date) : "Séance du " + new Date(cours.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</span><button class="lien" data-a="terminer">Terminer</button></div>
-      <div class="m"><h1>${esc(e.nom)}</h1><p class="doux" style="margin-top:4px">${der ? quand(der.date) + " : " + resume(der.series) : "Première fois sur cet exercice"}</p></div>
+      <div class="m entre"><div><h1>${esc(e.nom)}</h1><p class="doux" style="margin-top:4px">${der ? quand(der.date) + " : " + resume(der.series) : "Première fois sur cet exercice"}</p></div>${mascotte(56, true)}</div>
       <div class="series m" id="series">${lignes}</div>
-      <div class="saisie"><div class="entre"><h2 style="font-size:17px;font-weight:600">${mod === null ? "Série " + (c.series.length + 1) : "Modifier la série " + (mod + 1)}</h2>${mod === null ? "" : `<span class="ligne"><button class="lien" data-a="supSerie">Supprimer</button><button class="lien" data-a="annulSerie" style="color:var(--ink)">Annuler</button></span>`}</div>
+      <div class="saisie"><div class="entre"><h2>${mod === null ? "Série " + (c.series.length + 1) : "Modifier la série " + (mod + 1)}</h2>${mod === null ? "" : `<span class="ligne"><button class="lien" data-a="supSerie">Supprimer</button><button class="lien" data-a="annulSerie" style="color:var(--ink)">Annuler</button></span>`}</div>
       ${[["kg","kg","decimal","la charge"],["reps","répétitions","numeric","les répétitions"]].map(([k,u,im,n]) => `<div class="ligne"><button class="pas" data-a="pas" data-v="${k}-" aria-label="Diminuer ${n}">−</button><div class="val"><input class="n" id="${k}" inputmode="${im}" autocomplete="off" maxlength="6" aria-label="${maj(u)}" value="${String(brouillon[k]).replace(".", ",")}"><div class="doux">${u}</div></div><button class="pas" data-a="pas" data-v="${k}+" aria-label="Augmenter ${n}">+</button></div>`).join("")}
       <button class="cta" data-a="valider">${mod === null ? "Valider la série" : "Enregistrer"}</button><div class="duo"><button data-a="retirer">${c.series.length ? "Supprimer l’exercice" : "Annuler l’exercice"}</button><button data-a="choisir">Autre exercice</button></div></div></div>`;
   },
 
   exercices(){
-    return `<div class="page m"><div class="entre"><h1>Exercices</h1><button class="fl" data-a="ajouter" aria-label="Ajouter un exercice" style="background:var(--accent);color:var(--surAccent);font-size:28px">+</button></div>
+    return `<div class="page m"><div class="entre"><h1>Exercices</h1><button class="fl" data-a="ajouter" aria-label="Ajouter un exercice" style="width:50px;height:46px;background:var(--accent);--o:var(--accentO);font-size:28px">+</button></div>
       <input class="champ" id="q" type="search" autocomplete="off" placeholder="Chercher un exercice" aria-label="Chercher un exercice" value="${esc(cherche)}" style="margin-top:14px"><div class="puces" id="puces">${puces()}</div><div id="liste">${listeExos()}</div></div>`;
   },
 
   exercice(){
     const e = exo(vue.id), p = perfs(e.id), m = mesure(p), poids = m.cle === "rm", c = poids ? metrique : "reps";
-    const lien = `<button class="lien ligne" data-a="exercices" style="gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Exercices</button>`;
+    const lien = `<button class="lien ligne" data-a="exercices" style="gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Exercices</button>`;
     const gerer = e.propose ? "" : `<div class="ligne m" style="margin-top:16px"><button class="t2" data-a="renommer">Modifier le nom ou le groupe</button>${p.length || cours?.exos.some(x => x.ex === e.id) || SUGGESTIONS.some(s => net(s.nom) === net(e.nom)) ? "" : `<button class="t2" data-a="supExo">Supprimer</button>`}</div>`;
     if (!p.length) return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p><p style="margin-top:14px">Tu n’as pas encore fait cet exercice. Ta courbe apparaîtra ici après l’avoir noté dans une séance.</p></div>${gerer}</div>`;
     const g = gain(p, c), v = p.map(x => val(x, c)), haut = Math.max(...v), rec = p.findIndex(x => val(x, c) === haut);
     return `<div class="page"><div class="m">${lien}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p>${poids ? `<div class="bascule"><button data-a="metrique" data-v="rm" aria-pressed="${c === "rm"}">1RM estimé</button><button data-a="metrique" data-v="kg" aria-pressed="${c === "kg"}">Charge max</button></div>` : `<p class="doux">Répétitions max par série</p>`}
-      <div class="ligne" style="align-items:baseline;margin-top:12px;flex-wrap:wrap"><span class="n" style="font-size:70px;white-space:nowrap">${fr(v.at(-1))} ${m.u}</span>${g ? `<span class="${g.n > 0 ? "acc" : "doux"}">${g.n ? signe(g.n) + " " + m.u : "Stable"} ${g.t}</span>` : ""}</div>${rec < p.length - 1 ? `<p class="doux">Record : ${fr(haut)} ${m.u}, le ${court(p[rec].date)}</p>` : ""}</div>
-      ${courbe(p, c)}
-      <div class="panneau" style="margin-top:12px;padding-top:14px"><h2 class="n" style="font-size:26px">Performances</h2>${p.map((x, i) => `<button class="rang" data-a="detail" data-v="${x.seance}"><span class="doux" style="width:78px">${court(x.date)}</span><span class="t">${resume(x.series)}</span>${i === rec && p.length > 1 ? `<span class="acc">Record</span>` : ""}</button>`).reverse().join("")}</div>${gerer}</div>`;
+</div><div class="m"><div class="carte" style="margin-top:14px"><div class="tete"><span class="n" style="font-size:46px;white-space:nowrap">${fr(v.at(-1))} ${m.u}</span>${badge(g, m.u)}</div>${rec < p.length - 1 ? `<p class="doux" style="padding:4px 16px 0">Record : ${fr(haut)} ${m.u}, le ${court(p[rec].date)}</p>` : ""}${courbe(p, c)}</div></div>
+      <div class="panneau" style="margin-top:20px"><h2 style="font-size:22px;margin-bottom:10px">Performances</h2>${p.map((x, i) => `<button class="rang ${i === rec && p.length > 1 ? "rec" : ""}" data-a="detail" data-v="${x.seance}"><span class="doux" style="width:66px">${court(x.date)}</span><span class="t">${resume(x.series)}</span>${i === rec && p.length > 1 ? `${ETOILE}<span class="acc">Record</span>` : ""}</button>`).reverse().join("")}</div>${gerer}</div>`;
   },
 
   historique(){
@@ -301,10 +323,10 @@ const VUES = {
       cases += s ? `<button class="${k}" data-a="detail" data-v="${s.id}" aria-label="Séance du ${j}">${j}</button>` : `<span class="${k}">${j}</span>`;
     }
     const fin = a === auj.getFullYear() && mo === auj.getMonth();
-    return `<div class="page"><div class="m"><div class="entre"><h1>Historique</h1><button class="t2" data-a="fenSauvegarde">Sauvegarder</button></div>${rappel(true)}
-      <div class="entre" style="margin-top:14px"><button class="fl" data-a="mois" data-v="-1" aria-label="Mois précédent">‹</button><span style="text-align:center"><b style="font-weight:600;font-size:18px">${maj(mois.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><span class="doux" style="display:block">${du.length ? pl(du.length, "séance") : "Aucune séance"}</span></span><button class="fl" data-a="mois" data-v="1" aria-label="Mois suivant" ${fin ? "disabled" : ""}>›</button></div>
-      <div class="cal">${cases}</div></div>
-      ${du.length ? `<div class="panneau" style="margin-top:14px">${[...du].reverse().map(s => `<button class="rang" data-a="detail" data-v="${s.id}" style="align-items:baseline;padding-block:12px"><span class="t"><span class="n" style="font-size:25px">${maj(new Date(s.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))}</span><span class="doux">${esc(s.exos.map(x => exo(x.ex).nom).join(", "))}</span></span><span class="doux">${pl(nbSeries(s), "série")}</span></button>`).join("")}</div>` : ""}</div>`;
+    return `<div class="page"><div class="m"><div class="entre"><h1>Historique</h1><button class="t2 fort" data-a="fenSauvegarde">Sauvegarder</button></div>${rappel(true)}
+      <div class="carte" style="margin-top:14px;padding:12px 8px 14px"><div class="entre" style="padding-inline:6px"><button class="fl" data-a="mois" data-v="-1" aria-label="Mois précédent">‹</button><span style="text-align:center"><b class="n" style="font-size:20px">${maj(mois.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><span class="${du.length ? "acc" : "doux"}" style="display:block;font-size:15px">${du.length ? pl(du.length, "séance") : "Aucune séance"}</span></span><button class="fl" data-a="mois" data-v="1" aria-label="Mois suivant" ${fin ? "disabled" : ""}>›</button></div>
+      <div class="cal">${cases}</div></div></div>
+      ${du.length ? `<div class="panneau" style="margin-top:14px">${[...du].reverse().map(s => `<button class="rang" data-a="detail" data-v="${s.id}" style="align-items:baseline"><span class="t"><span class="n" style="font-size:20px">${maj(new Date(s.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}))}</span><span class="doux">${esc(s.exos.map(x => exo(x.ex).nom).join(", "))}</span></span><span class="doux">${pl(nbSeries(s), "série")}</span></button>`).join("")}</div>` : ""}</div>`;
   },
 
   detail(){
@@ -312,7 +334,7 @@ const VUES = {
     const auj = new Date(), max = [auj.getFullYear(), String(auj.getMonth() + 1).padStart(2, 0), String(auj.getDate()).padStart(2, 0)].join("-");
     const vol = s.exos.flatMap(e => e.series).reduce((t, x) => t + x.kg * x.reps, 0);
     return `<div class="page"><div class="m"><button class="lien" data-a="historique">Historique</button><h1>${long(s.date)}</h1><p class="doux" style="margin-top:4px">${pl(nbSeries(s), "série")}${vol ? `, ${fr(Math.round(vol))} kg soulevés au total` : ""}</p></div>
-      <div class="panneau" style="margin-top:16px">${s.exos.map(x => `<button class="rang" data-a="exercice" data-v="${x.ex}"><span class="t"><b style="font-weight:600">${esc(exo(x.ex).nom)}</b><span class="doux">${resume(x.series)}</span></span></button>`).join("")}</div>
+      <div class="panneau" style="margin-top:16px">${s.exos.map(x => `<button class="rang" data-a="exercice" data-v="${x.ex}"><span class="t">${esc(exo(x.ex).nom)}<span class="doux">${resume(x.series)}</span></span></button>`).join("")}</div>
       <div class="m"><label class="entre" style="margin-top:14px">Date <input class="champ" id="date" type="date" value="${iso}" max="${max}" style="width:auto"></label>
       <div class="ligne" style="margin-top:14px"><button class="t2" data-a="modSeance">Modifier les séries</button><button class="t2" data-a="supSeance">Supprimer</button></div></div></div>`;
   }
@@ -322,22 +344,22 @@ const nbSeries = s => s.exos.reduce((t, e) => t + e.series.length, 0);
 function parRecence(){ const d = {}; for (const s of seances) for (const e of s.exos) d[e.ex] = s.date; return exercices.map(e => ({...e, d:d[e.id] || 0})).sort((a, b) => b.d - a.d || a.nom.localeCompare(b.nom, "fr")); }
 const puces = () => ["", ...Object.keys(GROUPES)].map(g => `<button data-a="filtrer" data-v="${g}" aria-pressed="${g === filtre}">${g || "Tous"}</button>`).join("");
 // Range des lignes {g, html} sous le titre de leur groupe
-const sections = l => Object.keys(GROUPES).map(g => { const x = l.filter(y => y.g === g); return x.length ? `<h2 class="sous">${g}</h2>` + x.map(y => y.html).join("") : ""; }).join("");
+const sections = l => Object.keys(GROUPES).map((g, i) => { const x = l.filter(y => y.g === g); return x.length ? `<div class="sous c${i % 3}"><h2>${g}</h2><span aria-label="exercices déjà faits">${x.filter(y => y.fait).length} / ${x.length}</span></div>` + x.map(y => y.html).join("") : ""; }).join("");
 function listeExos(){
   const connus = exercices.map(e => net(e.nom)), tous = [...parRecence(), ...SUGGESTIONS.filter(s => !connus.includes(net(s.nom))).map(s => exo("s:" + s.nom))];
   const l = tous.filter(e => net(e.nom).includes(net(cherche)) && (!filtre || groupe(e) === filtre));
   if (!l.length) return `<p class="doux" style="margin-top:18px">${filtre && !cherche ? "Aucun exercice dans ce groupe pour l’instant." : "Aucun exercice trouvé. Appuie sur + pour l’ajouter."}</p>`;
   return sections(l.map(e => { const p = perfs(e.id), m = mesure(p), x = p.at(-1);
-    return {g:groupe(e), html:`<button class="rang" data-a="exercice" data-v="${esc(e.id)}" style="min-height:${x ? 72 : 60}px"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:66px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
+    return {g:groupe(e), fait:!!x, html:`<button class="rang" data-a="exercice" data-v="${esc(e.id)}"><span class="t">${esc(e.nom)}<span class="doux">${x ? court(x.date) + ", " + ecrit(x.series.reduce((a, b) => (m.cle === "rm" ? rm(b) > rm(a) : b.reps > a.reps) ? b : a)) : "Jamais fait"}</span></span>${mini(p, m.cle)}${x ? `<span class="n" style="min-width:70px;text-align:right">${fr(val(x, m.cle))} ${m.u}</span>` : ""}</button>`}; }));
 }
 function listeChoix(){
   const q = net(cherche), ok = n => net(n).includes(q), ici = cours.exos.map(x => x.ex), r = (a, v, n, i) => `<button class="rang" data-a="${a}" data-v="${esc(v)}"><span class="t">${esc(n)}${i ? `<span class="doux">${i}</span>` : ""}</span></button>`;
   const dedans = cours.exos.map((x, i) => [x, i]).filter(([x]) => ok(exo(x.ex).nom)), miens = parRecence().filter(e => !ici.includes(e.id) && ok(e.nom));
   const connus = exercices.map(e => net(e.nom)), sug = SUGGESTIONS.filter(s => ok(s.nom) && !connus.includes(net(s.nom)));
   const exact = !q || connus.includes(q) || SUGGESTIONS.some(s => net(s.nom) === q);
-  const lignes = [...miens.map(e => ({g:groupe(e), html:r("prendre", e.id, e.nom, e.d ? quand(e.d) + " : " + resume(perfs(e.id).at(-1).series) : "")})), ...sug.map(s => ({g:s.g, html:r("creer", s.nom, s.nom)}))].filter(x => !filtre || x.g === filtre);
-  return (exact ? "" : `<button class="rang acc" data-a="nouvelExo" data-v="${esc(cherche.trim())}">Créer « ${esc(cherche.trim())} »</button>`)
-    + (dedans.length && !filtre ? `<h2 class="sous">Dans cette séance</h2>` + dedans.map(([x, i]) => r("aller", i, exo(x.ex).nom, pl(x.series.length, "série"))).join("") : "")
+  const lignes = [...miens.map(e => ({g:groupe(e), fait:!!e.d, html:r("prendre", e.id, e.nom, e.d ? quand(e.d) + " : " + resume(perfs(e.id).at(-1).series) : "")})), ...sug.map(s => ({g:s.g, html:r("creer", s.nom, s.nom)}))].filter(x => !filtre || x.g === filtre);
+  return (exact ? "" : `<button class="rang rec acc" data-a="nouvelExo" data-v="${esc(cherche.trim())}">Créer « ${esc(cherche.trim())} »</button>`)
+    + (dedans.length && !filtre ? `<div class="sous"><h2>Dans cette séance</h2></div>` + dedans.map(([x, i]) => r("aller", i, exo(x.ex).nom, pl(x.series.length, "série"))).join("") : "")
     + (sections(lignes) || (exact ? `<p class="doux" style="margin-top:18px">Rien d’autre ici. Écris un nom dans la recherche pour créer un exercice.</p>` : ""));
 }
 function rappel(texte){
@@ -348,13 +370,13 @@ function rappel(texte){
 }
 
 /* ---------- Affichage ---------- */
-const NAV = [["accueil","Accueil",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],["exercices","Exercices",'<path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/>'],["historique","Historique",'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>']];
+const NAV = [["accueil","Accueil",'<path d="M3 11.5L12 4l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15V15H9v6.5H4.5A1.5 1.5 0 0 1 3 20z"/>'],["exercices","Exercices",'<path d="M9 10.500h6v3H9z"/><rect x="1.500" y="9" width="4" height="6" rx="1.500"/><rect x="5" y="5" width="4.500" height="14" rx="2"/><rect x="14.500" y="5" width="4.500" height="14" rx="2"/><rect x="18.500" y="9" width="4" height="6" rx="1.500"/>'],["historique","Historique",'<rect x="6.500" y="2" width="3" height="6" rx="1.500"/><rect x="14.500" y="2" width="3" height="6" rx="1.500"/><path fill-rule="evenodd" d="M7 5h10a4 4 0 0 1 4 4v8.500a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM6 11v2.500h12V11zM6 15.500V18h8v-2.500z"/>']];
 function dessiner(){
   $("app").innerHTML = VUES[vue.nom]();
   const plein = vue.nom === "seance" || vue.nom === "choix", actif = {exercice:"exercices", detail:"historique"}[vue.nom] || vue.nom;
   $("nav").hidden = plein;
   $("nav").innerHTML = "<div>" + NAV.map(([n, t, d]) => `<button data-a="${n}" ${n === actif ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join("") + "</div>";
-  if (vue.nom === "seance") $("series").scrollTop = brouillon.modif === null ? 1e6 : brouillon.modif * 46;
+  if (vue.nom === "seance") brouillon.modif === null ? $("series").scrollTop = 1e6 : $("series").children[brouillon.modif].scrollIntoView({block:"nearest"});
 }
 function aller(nom, i){ vue = {nom, id:i}; cherche = ""; filtre = ""; dessiner(); scrollTo(0, 0); }
 function info(t){ $("info").textContent = t; $("info").classList.add("vu"); clearTimeout(info.t); info.t = setTimeout(() => $("info").classList.remove("vu"), 2400); }
@@ -367,7 +389,7 @@ function demander(titre, texte, oui){
 }
 $("boite").addEventListener("close", () => { reponse?.(false); reponse = null; });
 function demanderNom(titre, nom, action, g = ""){
-  boite(`<form id="fnom" data-f="${action}"><h2>${titre}</h2><input class="champ" id="nom" maxlength="60" autocomplete="off" aria-label="Nom de l’exercice" placeholder="Nom de l’exercice" value="${esc(nom)}" style="margin-top:14px;background:var(--touche)"><fieldset><legend>Groupe musculaire</legend>${Object.keys(GROUPES).map(x => `<label><input type="radio" name="groupe" value="${x}" ${x === g ? "checked" : ""}><span>${x}</span></label>`).join("")}</fieldset><p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
+  boite(`<form id="fnom" data-f="${action}"><h2>${titre}</h2><input class="champ" id="nom" maxlength="60" autocomplete="off" aria-label="Nom de l’exercice" placeholder="Nom de l’exercice" value="${esc(nom)}" style="margin-top:14px;"><fieldset><legend>Groupe musculaire</legend>${Object.keys(GROUPES).map(x => `<label><input type="radio" name="groupe" value="${x}" ${x === g ? "checked" : ""}><span>${x}</span></label>`).join("")}</fieldset><p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
   if (!nom) $("nom").focus();
 }
 
