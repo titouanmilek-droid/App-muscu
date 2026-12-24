@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Muscu</title>
+<meta name="claude:search" content="Écran d'accueil d'une application de suivi de musculation pour téléphone, en français. Une barre se charge d'un disque à chaque séance faite dans la semaine, au-dessus de la prochaine séance et de la dernière. Fond jaune vif, disques colorés, données d'exemple. Carnet d'entraînement, workout tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc91f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muscu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--jaune:#ffc91f;--noir:#17150f;--bg:light-dark(#fff,#17150f);--ink:light-dark(#17150f,#f6f2e6);--doux:light-dark(#625d50,#b5ae9c);--trait:light-dark(#e4dfd2,#38342a);--action:light-dark(#17150f,#ffc91f);--surAction:light-dark(#fff,#17150f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--jaune)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.gros{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}
+.col{width:100%;max-width:600px;margin-inline:auto;padding-inline:20px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1d5fd0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--jaune);color:var(--noir);padding-top:calc(18px + env(safe-area-inset-top,0px))}
+header h1{font-size:44px;margin-top:2px}
+.barre{display:block;width:100%;max-width:600px;margin:14px auto 0}
+.disque{animation:glisse .55s cubic-bezier(.2,.8,.3,1) both}
+@keyframes glisse{from{transform:translateX(300px);opacity:0}}
+.jours{display:grid;grid-template-columns:repeat(7,1fr);padding-block:12px 18px;text-align:center;font-size:14px}
+.jours span{display:grid;gap:6px;justify-items:center}
+.jours i{width:14px;height:14px;border-radius:50%;border:2px solid var(--noir)}
+.jours .fait i{background:var(--noir)}
+.jours .auj{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+</style>
+<header>
+  <div class="col">
+    <p id="date"></p>
+    <h1 id="titre"></h1>
+  </div>
+  <svg class="barre" id="barre" viewBox="0 0 390 190" role="img"></svg>
+  <div class="col jours" id="jours"></div>
+</header>
+
+<style>
+main{flex:1;padding-block:22px 28px}
+.tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+main h2{font-size:32px}
+.doux{color:var(--doux);font-size:15px}
+ul{list-style:none;margin:10px 0 18px;padding:0}
+li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--trait)}
+li span:last-child{flex:none;font-variant-numeric:tabular-nums;color:var(--doux)}
+.go{width:100%;min-height:56px;border-radius:14px;background:var(--action);color:var(--surAction);font-weight:650;font-size:18px}
+.go:active{transform:scale(.985)}
+.der{margin-top:30px}
+.chiffres{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+.gros{font-size:30px;white-space:nowrap}
+.ex{margin-top:24px;font-size:13px;color:var(--doux)}
+</style>
+<main class="col">
+  <section>
+    <div class="tete"><h2 id="proNom"></h2><p class="doux" id="proJour"></p></div>
+    <ul id="proListe"></ul>
+    <button class="go" id="go" type="button">Démarrer la séance</button>
+  </section>
+  <section class="der">
+    <div class="tete"><h2 id="derNom"></h2><p class="doux" id="derJour"></p></div>
+    <div class="chiffres" id="derChiffres"></div>
+  </section>
+  <p class="ex">Données d’exemple, en attendant ton vrai programme.</p>
+</main>
+
+<style>
+nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:600px;margin:auto}
+nav button{min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;color:var(--doux);padding:0}
+nav button[aria-current]{color:var(--ink);font-weight:650}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#info{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;opacity:0;pointer-events:none;transition:.2s}
+#info.vu{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav aria-label="Navigation principale"><div id="nav"></div></nav>
+<div id="info" role="status"></div>
+
+<script>
+{
+/* ============ RÉGLAGES : tu peux modifier cette partie ============
+   jour : 0 = lundi, 1 = mardi ... 6 = dimanche
+   exos : [nom, séries, répétitions, charge en kg]                    */
+const PROGRAMME = [
+  {nom:"Haut A", jour:0, duree:62, couleur:"#d5281f", exos:[["Développé couché",4,8,70],["Rowing barre",4,10,60],["Développé militaire",3,10,40],["Curl haltères",3,12,14]]},
+  {nom:"Bas A",  jour:2, duree:58, couleur:"#1d5fd0", exos:[["Squat",4,8,90],["Soulevé de terre roumain",3,10,80],["Presse à cuisses",3,12,140],["Mollets debout",4,15,50]]},
+  {nom:"Haut B", jour:4, duree:60, couleur:"#17803f", exos:[["Développé incliné",4,10,55],["Tirage vertical",4,10,60],["Élévations latérales",3,15,10],["Extensions triceps",3,12,25]]},
+  {nom:"Bas B",  jour:5, duree:55, couleur:"#f7f5ee", exos:[["Soulevé de terre",4,5,110],["Fentes marchées",3,12,20],["Leg curl",3,12,40],["Hip thrust",3,10,100]]}
+];
+/* ================================================================== */
+
+const $ = id => document.getElementById(id);
+const JOURS = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+const maj = t => t[0].toUpperCase() + t.slice(1);
+
+function info(texte){
+  $("info").textContent = texte;
+  $("info").classList.add("vu");
+  clearTimeout(info.t);
+  info.t = setTimeout(() => $("info").classList.remove("vu"), 2200);
+}
+
+function afficher(){
+  const now = new Date(), auj = (now.getDay() + 6) % 7;
+  // Exemple : les séances prévues avant aujourd'hui sont considérées comme faites
+  const n = PROGRAMME.filter(s => s.jour < auj).length, total = PROGRAMME.length;
+  const pro = PROGRAMME[n % total], der = PROGRAMME[(n + total - 1) % total];
+
+  $("date").textContent = maj(now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}));
+  $("titre").textContent = n === total ? "Semaine complète" : `${n} séance${n > 1 ? "s" : ""} sur ${total}`;
+
+  // La barre : un disque par séance faite, un contour pour celles qui restent
+  let svg = `<rect y="87" width="96" height="16" fill="#8d8a83"/><rect y="87" width="96" height="5" fill="#c9c6be"/>
+    <rect x="96" y="80" width="294" height="30" fill="#a5a29a"/><rect x="96" y="80" width="294" height="9" fill="#dedbd3"/>
+    <rect x="82" y="66" width="18" height="58" rx="4" fill="#6f6c66"/><rect x="82" y="66" width="6" height="58" rx="3" fill="#a5a29a"/>`;
+  PROGRAMME.forEach((s,i) => {
+    const x = 104 + i * 56, h = 184 - i * 14, y = 95 - h / 2, clair = s.couleur === "#f7f5ee";
+    svg += i < n
+      ? `<g class="disque" style="animation-delay:${i * .12}s"><rect x="${x}" y="${y}" width="50" height="${h}" rx="9" fill="${s.couleur}"/>
+         <rect x="${x + 38}" y="${y}" width="12" height="${h}" rx="6" fill="#000" opacity=".2"/><rect x="${x + 5}" y="${y + 8}" width="4" height="${h - 16}" rx="2" fill="#fff" opacity=".35"/>
+         <text transform="translate(${x + 24} 95) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="27" fill="${clair ? "#17150f" : "#fff"}">${s.nom}</text></g>`
+      : `<rect x="${x + 1}" y="${y + 1}" width="48" height="${h - 2}" rx="9" fill="#ffc91f" stroke="#17150f" stroke-width="2" stroke-dasharray="6 6"/>
+         <text transform="translate(${x + 25} 95) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="27" fill="#17150f">${s.nom}</text>`;
+  });
+  $("barre").innerHTML = svg;
+  $("barre").setAttribute("aria-label", `Barre chargée de ${n} disques sur ${total}, un par séance faite`);
+
+  $("jours").innerHTML = JOURS.map((j,i) => {
+    const fait = PROGRAMME.some((s,k) => s.jour === i && k < n);
+    return `<span class="${fait ? "fait" : ""} ${i === auj ? "auj" : ""}" aria-label="${j}${fait ? ", séance faite" : ""}">${maj(j.slice(0,3))}<i></i></span>`;
+  }).join("");
+
+  $("proNom").textContent = "Prochaine : " + pro.nom;
+  $("proJour").textContent = pro.jour === auj ? "Aujourd’hui" : pro.jour === (auj + 1) % 7 ? "Demain" : maj(JOURS[pro.jour]);
+  $("proListe").innerHTML = pro.exos.map(([nom,s,r,kg]) => `<li><span>${nom}</span><span>${s} × ${r} à ${kg} kg</span></li>`).join("");
+
+  $("derNom").textContent = "Dernière : " + der.nom;
+  $("derJour").textContent = der.jour === (auj + 6) % 7 ? "Hier" : maj(JOURS[der.jour]);
+  const volume = der.exos.reduce((t,[,s,r,kg]) => t + s * r * kg, 0), series = der.exos.reduce((t,e) => t + e[1], 0);
+  $("derChiffres").innerHTML = [[der.duree + " min","Durée"],[series,"Séries"],[volume.toLocaleString("fr-FR") + " kg","Volume"]]
+    .map(([v,l]) => `<div><p class="gros">${v}</p><p class="doux">${l}</p></div>`).join("");
+}
+
+const ONGLETS = [
+  ["Accueil",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
+  ["Programme",'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
+  ["Historique",'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
+  ["Progrès",'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>']
+];
+$("nav").innerHTML = ONGLETS.map(([n,d],i) => `<button type="button" ${i ? "" : 'aria-current="page"'}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${n}</button>`).join("");
+[...$("nav").children].forEach((b,i) => b.onclick = () => i ? info(`${ONGLETS[i][0]} : écran à venir`) : scrollTo({top:0,behavior:"smooth"}));
+$("go").onclick = () => info("La saisie des séances arrive à l’étape suivante");
+
+afficher();
+// Si l'app est rouverte un autre jour, on remet l'affichage à jour
+let jourAffiche = new Date().toDateString();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && jourAffiche !== new Date().toDateString()) { jourAffiche = new Date().toDateString(); afficher(); }
+});
+
+// Fonctionnement hors ligne (uniquement une fois l'app hébergée)
+try { navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
