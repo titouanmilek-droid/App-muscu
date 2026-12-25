@@ -149,7 +149,7 @@ const GROUPES = {
 };
 // Exercices au poids du corps : la charge notée est seulement le poids ajouté
 const POIDS_DU_CORPS = ["Tractions","Dips","Pompes","Extensions au banc à lombaires","Superman","Relevé de jambes","Crunch"];
-// Rangs : 1RM en kg pour passer Fonte, Acier, Braise, Or, Diamant, tous poids confondus. [hommes], [femmes]. AJUSTEMENT les adapte au poids
+// Rangs : 1RM en kg pour passer Fonte, Acier, Or, Platine, Diamant, tous poids confondus. [hommes], [femmes]. AJUSTEMENT les adapte au poids
 // Source : tableaux de strengthlevel.com (débutant à élite). m = machine ou poulie, e = estimation sans tableau, c = poids du corps compris
 const NIVEAUX = {
   "Développé couché": [[49,70,96,127,160],[19,33,51,72,97]],
@@ -176,10 +176,10 @@ const NIVEAUX = {
   "Face pull": [[14,27,45,68,95],[11,20,33,49,68],"m"],
   "Curl barre": [[19,30,45,62,82],[8,15,24,36,50]],
   "Curl haltères": [[7,13,21,31,42],[4,7,12,18,25]],
-  "Curl marteau": [[9,15,23,32,43],[5,8,12,18,23]],
+  "Curl marteau": [[14,25,41,61,84],[9,16,26,38,51],"m"],   // à la poulie
   "Curl pupitre": [[18,29,43,60,79],[9,16,25,37,50]],
   "Curl pupitre machine": [[18,29,43,60,79],[9,16,25,37,50],"me"],
-  "Curl poulie": [[17,30,48,70,95],[9,16,26,39,53],"me"],
+  "Curl poulie": [[17,31,49,71,97],[8,15,25,38,53],"m"],
   "Dips": [[83,104,129,158,189],[45,59,77,97,119],"c"],
   "Dips machine": [[60,88,123,164,209],[30,47,69,96,126],"me"],
   "Extension triceps corde": [[15,27,44,65,89],[8,15,25,37,51],"m"],
@@ -339,8 +339,8 @@ const RANGS = [
   {nom:"Rouille", corps:"#9A5A34", ombre:"#5F3318", texte:"#E09A70"},
   {nom:"Fonte", corps:"#5E5E6E", ombre:"#34343F", texte:"#B4B4C0"},
   {nom:"Acier", corps:"#AEBBCB", ombre:"#6B7889", texte:"#AEBBCB", bandeau:"#FF5722"},
-  {nom:"Braise", corps:"#FF5722", ombre:"#B8360D", texte:"#FF7A4F", bandeau:"#FFC107"},
   {nom:"Or", corps:"#FFC107", ombre:"#B88700", texte:"#FFC107", bandeau:"#FF3B30"},
+  {nom:"Platine", corps:"#ECE8F8", ombre:"#9A90BC", texte:"#D6CBFF", bandeau:"#7F6BF0"},
   {nom:"Diamant", corps:"#7FE3F5", ombre:"#2C97B0", texte:"#7FE3F5", bandeau:"#FFFFFF"},
   {nom:"Légende", corps:"#FF3B30", ombre:"#8E1712", texte:"#FF7A70", bandeau:"#FFC107"}
 ];
@@ -396,13 +396,13 @@ function mascotteRang(i, l){
   const {nom, corps, ombre, bandeau} = RANGS[i], encre = i === 1 ? "#101015" : "#2A0E08", trait = (d, w = 5) => `<path d="${d}" fill="none" stroke="${encre}" stroke-width="${w}" stroke-linecap="round"/>`;
   const rire = `<path d="M44 94Q60 113 76 94Z" fill="${encre}" stroke="${encre}" stroke-width="4" stroke-linejoin="round"/><path d="M52 102Q60 97 68 102Q60 107 52 102Z" fill="#FF3B30"/>`;
   const derriere = i === 6 ? `<path d="M60 122C20 122-2 98 4 66C6 56 2 46 0 36C10 40 16 46 18 52C22 40 18 26 10 14C26 18 34 28 36 38L84 38C86 28 94 18 110 14C102 26 98 40 102 52C104 46 110 40 120 36C118 46 114 56 116 66C122 98 100 122 60 122Z" fill="#FF7A1A"/><path d="M60 118C28 118 8 98 13 72C14 66 13 60 11 54C20 58 24 62 26 66L94 66C96 62 100 58 109 54C107 60 106 66 107 72C112 98 92 118 60 118Z" fill="#FFC107"/>` : "";
-  const matiere = ["<path d=\"M22 58Q32 46 42 52Q40 64 28 66Z\" fill=\"#6E3C1E\"/><circle cx=\"92\" cy=\"96\" r=\"7\" fill=\"#6E3C1E\"/><circle cx=\"82\" cy=\"106\" r=\"3.5\" fill=\"#6E3C1E\"/><g transform=\"rotate(-24 88 54)\"><rect x=\"74\" y=\"49\" width=\"28\" height=\"11\" rx=\"5\" fill=\"#F0D2B0\"/><rect x=\"83\" y=\"49\" width=\"10\" height=\"11\" fill=\"#D9B188\"/></g>", "", "<path d=\"M20 92L44 40L54 38L28 102Z\" fill=\"#fff\" opacity=\".28\"/>", "", "", "<path d=\"M60 36L30 50L15 80L36 110L60 116L84 110L105 80L90 50Z\" fill=\"#B5F1FB\" opacity=\".55\"/><path d=\"M60 36L48 60L15 80M60 36L72 60L105 80M36 110L48 60H72L84 110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" opacity=\".7\"/>", ""][i];
+  const matiere = ["<path d=\"M22 58Q32 46 42 52Q40 64 28 66Z\" fill=\"#6E3C1E\"/><circle cx=\"92\" cy=\"96\" r=\"7\" fill=\"#6E3C1E\"/><circle cx=\"82\" cy=\"106\" r=\"3.5\" fill=\"#6E3C1E\"/><g transform=\"rotate(-24 88 54)\"><rect x=\"74\" y=\"49\" width=\"28\" height=\"11\" rx=\"5\" fill=\"#F0D2B0\"/><rect x=\"83\" y=\"49\" width=\"10\" height=\"11\" fill=\"#D9B188\"/></g>", "", "<path d=\"M20 92L44 40L54 38L28 102Z\" fill=\"#fff\" opacity=\".28\"/>", "", "<path d=\"M22 98C14 82 14 62 26 50L38 42C24 60 24 84 34 106Z\" fill=\"#fff\" opacity=\".9\"/><path d=\"M98 58C106 76 102 96 86 108C94 92 98 76 98 58Z\" fill=\"#B9A8FF\" opacity=\".7\"/>", "<path d=\"M60 36L30 50L15 80L36 110L60 116L84 110L105 80L90 50Z\" fill=\"#B5F1FB\" opacity=\".55\"/><path d=\"M60 36L48 60L15 80M60 36L72 60L105 80M36 110L48 60H72L84 110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" opacity=\".7\"/>", ""][i];
   const visage = [
-    `<path d="M33 79A11 11 0 0 1 55 79ZM65 79A11 11 0 0 1 87 79Z" fill="${ombre}"/>` + trait("M50 100Q60 94 70 100"), trait("M50 98H70"), trait("M47 96Q60 105 73 96"), rire,
-    `<path d="M30 70H56V80Q56 90 44 90Q31 90 30 80ZM64 70H90V80Q89 90 76 90Q64 90 64 80ZM54 73H66" fill="#0F0F11" stroke="#0F0F11" stroke-width="4" stroke-linejoin="round"/><path d="M36 75H42M70 75H76" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + trait("M46 99Q62 109 75 96"), rire, trait("M33 60L51 66M87 60L69 66") + rire][i];
+    `<path d="M33 79A11 11 0 0 1 55 79ZM65 79A11 11 0 0 1 87 79Z" fill="${ombre}"/>` + trait("M50 100Q60 94 70 100"), trait("M50 98H70"), trait("M47 96Q60 105 73 96"), `<path d="M30 70H56V80Q56 90 44 90Q31 90 30 80ZM64 70H90V80Q89 90 76 90Q64 90 64 80ZM54 73H66" fill="#0F0F11" stroke="#0F0F11" stroke-width="4" stroke-linejoin="round"/><path d="M36 75H42M70 75H76" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + trait("M46 99Q62 109 75 96"), rire, rire, trait("M33 60L51 66M87 60L69 66") + rire][i];
   const couronne = i >= 5 ? `<path d="M38 6L34-16L48-6L60-20L72-6L86-16L82 6Z" fill="#FFC107" stroke="#B88700" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="-3" r="3.5" fill="#FF3B30"/>` : "";
+  const etoile = i === 4 ? `<path d="M60 42l4.5 9.5 10.5 1.300-7.7 7.2 2 10.3L60 65.2l-9.3 5.1 2-10.3-7.7-7.2 10.5-1.300z" fill="#FFC107" stroke="#B88700" stroke-width="2" stroke-linejoin="round"/>` : "";
   const eclats = i === 5 ? `<path d="M108 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM8 24l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>` : "";
-  return `<svg width="${l}" height="${Math.round(l * 1.156)}" viewBox="-4 -22 128 148" role="img" aria-label="Mascotte ${nom}">${derriere}<path d="M38 50L32 24Q31 9 46 9H74Q89 9 88 24L82 50" fill="none" stroke="${ombre}" stroke-width="13" stroke-linejoin="round"/><path d="M37 24Q36 11 47 9" fill="none" stroke="${corps}" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="80" rx="46" ry="42" fill="${ombre}"/><ellipse cx="60" cy="76" rx="46" ry="40" fill="${corps}"/>${matiere}${bandeau ? `<path d="M17 63Q60 42 103 63L105 72Q60 51 15 72Z" fill="${bandeau}"/>` : ""}<g fill="#fff"><ellipse cx="44" cy="79" rx="10" ry="11"/><ellipse cx="76" cy="79" rx="10" ry="11"/></g><g fill="#0F0F11"><circle cx="46" cy="80" r="5.5"/><circle cx="74" cy="80" r="5.5"/></g><g fill="#fff"><circle cx="48" cy="77.5" r="2"/><circle cx="76" cy="77.5" r="2"/></g>${visage}${couronne}${eclats}</svg>`;
+  return `<svg width="${l}" height="${Math.round(l * 1.156)}" viewBox="-4 -22 128 148" role="img" aria-label="Mascotte ${nom}">${derriere}<path d="M38 50L32 24Q31 9 46 9H74Q89 9 88 24L82 50" fill="none" stroke="${ombre}" stroke-width="13" stroke-linejoin="round"/><path d="M37 24Q36 11 47 9" fill="none" stroke="${corps}" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="80" rx="46" ry="42" fill="${ombre}"/><ellipse cx="60" cy="76" rx="46" ry="40" fill="${corps}"/>${matiere}${bandeau ? `<path d="M17 63Q60 42 103 63L105 72Q60 51 15 72Z" fill="${bandeau}"/>` : ""}<g fill="#fff"><ellipse cx="44" cy="79" rx="10" ry="11"/><ellipse cx="76" cy="79" rx="10" ry="11"/></g><g fill="#0F0F11"><circle cx="46" cy="80" r="5.5"/><circle cx="74" cy="80" r="5.5"/></g><g fill="#fff"><circle cx="48" cy="77.5" r="2"/><circle cx="76" cy="77.5" r="2"/></g>${visage}${etoile}${couronne}${eclats}</svg>`;
 }
 const jauge = x => `<span class="jauge"><span style="width:${Math.max(4, Math.round(x.avance * 100))}%;background:${RANGS[Math.min(x.n + 1, DERNIER)].texte}"></span></span>`;
 const nomRang = i => `<span class="n" style="color:${RANGS[i].texte}">${RANGS[i].nom}</span>`;
@@ -538,7 +538,7 @@ const VUES = {
 
   montee(){
     const {g, de, a} = montees[0];
-    return `<div class="montee ${a === 3 || a === 6 ? "nuit" : ""}"><p class="n" style="font-size:26px">${g}</p><h1>${de < 0 ? "Premier rang :" : "Tu passes"} ${RANGS[a].nom} !</h1><div class="grande">${mascotteRang(a, Math.min(264, innerWidth * .66, innerHeight * .36))}</div>
+    return `<div class="montee ${a === DERNIER ? "nuit" : ""}"><p class="n" style="font-size:26px">${g}</p><h1>${de < 0 ? "Premier rang :" : "Tu passes"} ${RANGS[a].nom} !</h1><div class="grande">${mascotteRang(a, Math.min(264, innerWidth * .66, innerHeight * .36))}</div>
       ${de < 0 ? "" : `<div class="passage">${mascotteRang(de, 46)}<svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path d="M3 10h20M16 3l7 7-7 7" fill="none" stroke="var(--ambre)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${mascotteRang(a, 46)}</div>`}<button class="cta" data-a="continuer">Continuer</button></div>`;
   },
 
