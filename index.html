@@ -114,7 +114,7 @@ dialog .champ{background:var(--bg)}
 <div id="app"></div>
 <nav id="nav" aria-label="Navigation principale" hidden></nav>
 <dialog id="boite"></dialog>
-<input type="file" id="fichier" accept=".json,application/json" hidden>
+<input type="file" id="fichier" accept=".json,.txt,application/json,text/plain" hidden>
 <div id="info" role="status"></div>
 
 <script>
@@ -122,6 +122,7 @@ dialog .champ{background:var(--bg)}
 /* ===================== RÉGLAGES faciles à modifier ===================== */
 const PAS_KG = 2.5;                 // avance des boutons + et - de la charge, si l'exercice n'a pas la sienne
 const PAS_POSSIBLES = [1, 1.25, 2, 2.5, 5];
+const HEURES_OUBLI = 8;             // au-delà, une séance restée ouverte est signalée
 const JOURS_RAPPEL = 7;             // rappel de sauvegarde au bout de x jours
 // Les groupes, dans l'ordre d'affichage, avec les exercices proposés pour chacun
 const GROUPES = {
@@ -190,6 +191,12 @@ function ecrire(magasins, action){
   file = p.catch(() => {});
   return p.catch(e => { boite(`<h2>Enregistrement impossible</h2><p>Ton iPhone a refusé d’enregistrer. Vérifie qu’il reste de l’espace libre, puis ferme et rouvre l’app.</p><div class="pile"><button class="cta" data-a="fermer">Compris</button></div>`); throw e; });
 }
+// Écriture pendant laquelle les boutons sont ignorés
+let occupe = false;
+async function ecrireSeul(magasins, action){
+  occupe = true;
+  try { await ecrire(magasins, action); } finally { occupe = false; }
+}
 const poser = (m, o) => ecrire([m], t => { t.objectStore(m).put(structuredClone(o)); });
 const divers = (cle, val) => ecrire(["divers"], t => { t.objectStore("divers").put({id:cle, val:structuredClone(val)}); });
 
@@ -218,15 +225,15 @@ function perfs(ex, avant = Infinity, sauf = null){
 }
 const MESURES = {rm:{u:"kg", nom:"1RM estimé"}, kg:{u:"kg", nom:"charge max"}, reps:{u:"rép.", nom:"répétitions max"}};
 // Au poids du corps, le 1RM n'aurait pas de sens : on suit le poids ajouté et les répétitions à part
-const auCorps = (nom, series) => POIDS_DU_CORPS.some(n => net(n) === net(nom)) || series.some(s => !s.kg);
+const auCorps = (e, series) => e.corps ?? (POIDS_DU_CORPS.some(n => net(n) === net(e.nom)) || (series.length > 0 && series.filter(s => !s.kg).length * 2 >= series.length));
 function mesures(e, p){
-  const l = auCorps(e.nom, p.flatMap(x => tetes(x.series))) ? ["kg", "reps"] : ["rm", "kg"];
-  return l.filter(c => p.some(x => x[c] > 0));
+  const l = auCorps(e, p.flatMap(x => tetes(x.series))) ? ["kg", "reps"] : ["rm", "kg"], utiles = l.filter(c => p.some(x => x[c] > 0));
+  return utiles.length ? utiles : ["reps"];
 }
 // Mesure principale d'un exercice, avec les seules séances qu'elle concerne
 function suivi(e){
   const tout = perfs(e.id); if (!tout.length) return null;
-  const cle = mesures(e, tout).find(c => tout.at(-1)[c] > 0), p = tout.filter(x => x[cle] > 0);
+  const l = mesures(e, tout), cle = l.find(c => tout.at(-1)[c] > 0) || l[0], p = tout.filter(x => x[cle] > 0);
   return {e, p, cle, ...MESURES[cle], g:gain(p, cle), v:val(p.at(-1), cle)};
 }
 const val = (x, c) => c === "rm" ? Math.round(x.rm) : x[c];
@@ -322,8 +329,8 @@ const VUES = {
 
   seance(){
     const c = cours.exos[cours.cur], e = exo(c.ex), av = perfs(c.ex, cours.date, cours.id), der = av.at(-1), mod = brouillon.modif, paire = duBi(cours.exos, c), autre = paire.find(x => x !== c);
-    const faites = av.flatMap(x => tetes(x.series)), toutes = [...faites, ...c.series];
-    const poids = toutes.some(s => s.kg), corps = auCorps(e.nom, toutes), type = s => !poids ? "reps" : corps ? (s.kg ? "kg" : "reps") : "rm";
+    const faites = av.flatMap(x => tetes(x.series)), toutes = [...faites, ...tetes(c.series)];
+    const poids = toutes.some(s => s.kg), corps = auCorps(e, faites.length ? faites : toutes), type = s => !poids ? "reps" : corps ? (s.kg ? "kg" : "reps") : "rm";
     // Meilleur résultat d'avant, par type de série ; sans séance précédente, pas de record
     const top = Object.fromEntries(["rm", "kg", "reps"].map(k => [k, Math.max(0, ...faites.map(s => score(s, k))) || Infinity]));
     const lignes = c.series.map((s, i) => {
@@ -358,7 +365,7 @@ const VUES = {
     const {u, nom} = MESURES[c], der = p.at(-1), note = x => score(serieTop(x.series, c), c), rec = p.reduce((a, b) => note(b) > note(a) ? b : a);
     const repsMax = x => serieTop(x.series, "kg").reps, avec = x => `${fr(val(x, c))} ${u}${c === "kg" ? ` × ${repsMax(x)}` : ""}`;
     return `<div class="page"><div class="m">${retour}<h1>${esc(e.nom)}</h1><p class="doux">${groupe(e)}</p>${choix.length > 1 ? `<div class="bascule">${choix.map(k => `<button data-a="metrique" data-v="${k}" aria-pressed="${k === c}">${k === "reps" ? "Répétitions" : maj(MESURES[k].nom)}</button>`).join("")}</div>` : `<p class="doux">${maj(nom)}</p>`}
-</div><div class="m"><div class="carte" style="margin-top:14px"><div class="tete"><span class="n" style="font-size:46px;white-space:nowrap">${avec(der)}</span>${badge(gain(p, c), u)}</div>${rec !== der ? `<p class="doux" style="padding:4px 16px 0">Record : ${avec(rec)}, le ${court(rec.date)}</p>` : ""}${c === "kg" ? `<p class="doux" style="padding:4px 16px 0">${auCorps(e.nom, []) || choix.includes("reps") ? "Poids ajouté le plus lourd" : "Charge la plus lourde"} × ${repsMax(der) > 1 ? "répétitions" : "répétition"}</p>` : ""}${courbe(p, c)}</div></div>
+</div><div class="m"><div class="carte" style="margin-top:14px"><div class="tete"><span class="n" style="font-size:46px;white-space:nowrap">${avec(der)}</span>${badge(gain(p, c), u)}</div>${rec !== der ? `<p class="doux" style="padding:4px 16px 0">Record : ${avec(rec)}, le ${court(rec.date)}</p>` : ""}${c === "kg" ? `<p class="doux" style="padding:4px 16px 0">${auCorps(e, tout.flatMap(x => tetes(x.series))) ? "Poids ajouté le plus lourd" : "Charge la plus lourde"} × ${repsMax(der) > 1 ? "répétitions" : "répétition"}</p>` : ""}${courbe(p, c)}</div></div>
       <div class="panneau" style="margin-top:20px"><h2 style="font-size:22px;margin-bottom:10px">Performances</h2>${tout.map(x => `<button class="rang ${x === rec && p.length > 1 ? "rec" : ""}" data-a="detail" data-v="${x.seance}"><span class="doux" style="width:66px">${court(x.date)}</span><span class="t">${resume(x.series)}${x.bi ? `<span class="doux">En bi-set</span>` : ""}</span>${x === rec && p.length > 1 ? `${ETOILE}<span class="acc">Record</span>` : ""}</button>`).reverse().join("")}</div>${gerer}</div>`;
   },
 
@@ -441,14 +448,16 @@ function demander(titre, texte, oui, non = "Annuler"){
   return new Promise(r => reponse = r);
 }
 $("boite").addEventListener("close", () => { if ($("boite").open) return; reponse?.(false); reponse = null; });
-function demanderNom(titre, nom, action, g = "", pas = 0){
-  boite(`<form id="fnom" data-f="${action}"><h2>${titre}</h2><input class="champ" id="nom" maxlength="60" autocomplete="off" aria-label="Nom de l’exercice" placeholder="Nom de l’exercice" value="${esc(nom)}" style="margin-top:14px"><fieldset><legend>Groupe musculaire</legend>${Object.keys(GROUPES).map(x => `<label><input type="radio" name="groupe" value="${x}" ${x === g ? "checked" : ""}><span>${x}</span></label>`).join("")}</fieldset>${pas ? `<fieldset><legend>Avance des boutons + et − (kg)</legend>${PAS_POSSIBLES.map(x => `<label><input type="radio" name="pas" value="${x}" ${x === pas ? "checked" : ""}><span>${fr(x)}</span></label>`).join("")}</fieldset>` : ""}<p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
+function demanderNom(titre, nom, action, g = "", x = null){   // x = exercice à modifier, sinon c'est une création
+  boite(`<form id="fnom" data-f="${action}"><h2>${titre}</h2><input class="champ" id="nom" maxlength="60" autocomplete="off" aria-label="Nom de l’exercice" placeholder="Nom de l’exercice" value="${esc(nom)}" style="margin-top:14px"><fieldset><legend>Groupe musculaire</legend>${Object.keys(GROUPES).map(x => `<label><input type="radio" name="groupe" value="${x}" ${x === g ? "checked" : ""}><span>${x}</span></label>`).join("")}</fieldset>${x ? `<fieldset><legend>Charge que tu notes</legend>${[["", "Poids total"], ["1", "Poids ajouté à mon corps"]].map(([v, n]) => `<label><input type="radio" name="corps" value="${v}" ${!v === !auCorps(x, perfs(x.id).flatMap(p => tetes(p.series))) ? "checked" : ""}><span>${n}</span></label>`).join("")}</fieldset><fieldset><legend>Avance des boutons + et − (kg)</legend>${PAS_POSSIBLES.map(p => `<label><input type="radio" name="pas" value="${p}" ${p === (x.pas || PAS_KG) ? "checked" : ""}><span>${fr(p)}</span></label>`).join("")}</fieldset>` : ""}<p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
   if (!nom) $("nom").focus();
 }
 
 /* ---------- Séance ---------- */
-const garder = () => divers("cours", cours);
+const garder = () => { cours.touche = Date.now(); divers("cours", cours); };   // touche = dernière activité
 const pasDe = () => exo(cours.exos[cours.cur].ex).pas || PAS_KG;
+// Copie des exercices de la séance qui ont au moins une série
+const seriesNotees = () => nettoyerBi(cours.exos.filter(x => x.series.length).map(({prevu, ...e}) => structuredClone(e)));
 const clore = () => { cours = null; brouillon = null; };
 function preparer(){   // préremplit avec la série précédente, sinon avec la dernière fois
   const c = cours.exos[cours.cur], s = tetes(c.series).at(-1) || perfs(c.ex, cours.date, cours.id).at(-1)?.series[0] || {kg:20, reps:10};
@@ -491,10 +500,12 @@ function lireSaisie(){
 /* ---------- Sauvegarde et restauration ---------- */
 async function exporter(){
   const quandS = Date.now(), nom = `muscu-${isoJour(quandS)}.json`;
-  const f = new File([JSON.stringify({app:"muscu", version:2, date:quandS, exercices, seances}, null, 1)], nom, {type:"application/json"});
+  const contenu = JSON.stringify({app:"muscu", version:2, date:quandS, exercices, seances}, null, 1);
+  const fichiers = [new File([contenu], nom, {type:"application/json"}), new File([contenu], nom.replace(".json", ".txt"), {type:"text/plain"})];
+  const partage = matchMedia("(pointer:coarse)").matches && fichiers.find(f => navigator.canShare?.({files:[f]}));
   try {
-    if (navigator.canShare?.({files:[f]}) && matchMedia("(pointer:coarse)").matches) await navigator.share({files:[f]});
-    else { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
+    if (partage) await navigator.share({files:[partage]});
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(fichiers[0]); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
   } catch (e) { if (e.name !== "AbortError") info("La sauvegarde n’a pas pu être créée"); return; }
   sauvegarde = quandS; divers("sauvegarde", quandS); fermer(); dessiner(); info("Sauvegarde créée");
 }
@@ -504,7 +515,7 @@ async function importer(f){
     const o = JSON.parse(await f.text()); if (o.app !== "muscu") throw 0; copie = Number(o.date) || null;
     const n = (v, a, b) => { v = Number(v); if (!(v >= a && v <= b)) throw 0; return v; };
     const code = v => { if (!/^[\w-]{1,40}$/.test(v)) throw 0; return String(v); };
-    ex = o.exercices.map(e => ({id:code(e.id), nom:String(e.nom).slice(0, 60) || "Exercice", ...(Object.hasOwn(GROUPES, e.groupe) ? {groupe:e.groupe} : {}), ...(PAS_POSSIBLES.includes(e.pas) ? {pas:e.pas} : {})}));
+    ex = o.exercices.map(e => ({id:code(e.id), nom:String(e.nom).slice(0, 60) || "Exercice", ...(Object.hasOwn(GROUPES, e.groupe) ? {groupe:e.groupe} : {}), ...(PAS_POSSIBLES.includes(e.pas) ? {pas:e.pas} : {}), ...(typeof e.corps === "boolean" ? {corps:e.corps} : {})}));
     if (!(o.version >= 2)) versV2(ex);
     se = o.seances.map(s => ({id:code(s.id), date:n(s.date, 0, 864e13), modif:n(s.modif || s.date, 0, 864e13), exos:nettoyerBi(s.exos.map(e => ({ex:code(e.ex), ...(e.bi ? {bi:code(e.bi)} : {}), series:e.series.map((x, i) => ({kg:n(x.kg, 0, 1000), reps:Math.round(n(x.reps, 1, 999)), ...(x.d && i ? {d:true} : {})}))})).filter(e => e.series.length))})).filter(s => s.exos.length);
   } catch { return info("Ce fichier n’est pas une sauvegarde Muscu"); }
@@ -513,7 +524,7 @@ async function importer(f){
   const nouveaux = ex.filter(e => { const d = exercices.find(x => x.id === e.id) || exercices.find(x => net(x.nom) === net(e.nom)); vers[e.id] = d ? d.id : e.id; return !d; });
   for (const s of se) for (const e of s.exos) e.ex = vers[e.ex] || e.ex;
   const garde = se.filter(s => { const d = seances.find(x => x.id === s.id); return !d || s.modif > (d.modif || d.date); });
-  await ecrire(["exercices", "seances"], t => { nouveaux.forEach(e => t.objectStore("exercices").put(e)); garde.forEach(s => t.objectStore("seances").put(s)); });
+  await ecrireSeul(["exercices", "seances"], t => { nouveaux.forEach(e => t.objectStore("exercices").put(e)); garde.forEach(s => t.objectStore("seances").put(s)); });
   if (!sauvegarde && !seances.length && copie) { sauvegarde = copie; divers("sauvegarde", copie); }
   exercices.push(...nouveaux); seances = seances.filter(s => !garde.some(g => g.id === s.id)).concat(garde); trier();
   aller("accueil"); info(`${pl(garde.length, "séance")} restaurée${garde.length > 1 ? "s" : ""}`);
@@ -527,6 +538,11 @@ const A = {
   nouvelle(){
     if (!cours) cours = {id:id(), date:Date.now(), exos:[], cur:0};
     if (!cours.exos.length) return aller("choix");
+    if (!cours.edition && Date.now() - cours.touche > HEURES_OUBLI * 36e5 && cours.exos.some(x => x.series.length)) return boite(`<h2>Séance non terminée</h2><p>Ta séance du ${enDate(cours.date, {weekday:"long", day:"numeric", month:"long"})} est toujours ouverte. Si tu la reprends, tes nouvelles séries seront notées à cette date.</p><div class="pile"><button class="cta" data-a="enregistrer">Enregistrer cette séance</button><button class="t2" data-a="reprendre">La reprendre</button></div>`);
+    A.reprendre();
+  },
+  reprendre(){
+    fermer();
     if (!brouillon) preparer();   // sinon on retrouve la saisie laissée en quittant l'écran
     aller("seance");
   },
@@ -591,16 +607,19 @@ const A = {
     garder(); preparer(); dessiner(); info(s.d ? "Palier supprimé" : "Série supprimée");
   },
   async terminer(){
-    const exos = nettoyerBi(structuredClone(cours.exos.filter(x => x.series.length)));
-    for (const e of exos) delete e.prevu;
+    const exos = seriesNotees();
     if (!exos.length) {
       if (cours.edition) return A.abandonner();
       if (cours.exos.length && !await demander("Quitter la séance ?", "Aucune série n’est notée, elle ne sera pas enregistrée.", "Quitter")) return;
       clore(); divers("cours", null); return aller("accueil");
     }
-    const s = {id:cours.id, date:cours.date, modif:Date.now(), exos};
-    if (!cours.edition && !await demander("Terminer la séance ?", `${pl(exos.length, "exercice")}, ${pl(nbSeries(s), "série")}. Tu pourras encore la modifier dans l’historique.`, "Terminer")) return;
-    await ecrire(["seances", "divers"], t => { t.objectStore("seances").put(structuredClone(s)); t.objectStore("divers").put({id:"cours", val:null}); });
+    if (!cours.edition && !await demander("Terminer la séance ?", `${pl(exos.length, "exercice")}, ${pl(nbSeries({exos}), "série")}. Tu pourras encore la modifier dans l’historique.`, "Terminer")) return;
+    A.enregistrer();
+  },
+  async enregistrer(){
+    fermer();
+    const s = {id:cours.id, date:cours.date, modif:Date.now(), exos:seriesNotees()};
+    await ecrireSeul(["seances", "divers"], t => { t.objectStore("seances").put(structuredClone(s)); t.objectStore("divers").put({id:"cours", val:null}); });
     seances = seances.filter(x => x.id !== s.id).concat(s); trier();
     const nouvelle = !cours.edition; clore(); aller("detail", s.id);
     if (nouvelle) boite(`<div class="ligne" style="gap:16px">${mascotte(72)}<h2>Séance enregistrée, bravo !</h2></div><p>Mets-la à l’abri dans iCloud Drive. Le fichier contient toutes tes séances.</p><div class="pile"><button class="cta" data-a="exporter">Sauvegarder</button><button class="t2" data-a="fermer">Plus tard</button></div>`);
@@ -616,19 +635,19 @@ const A = {
     const i = vue.id;
     if (cours?.id === i) return info("Cette séance est en cours de modification");
     if (!await demander("Supprimer cette séance ?", "Ses séries disparaîtront aussi de tes courbes. C’est définitif.", "Supprimer")) return;
-    await ecrire(["seances"], t => { t.objectStore("seances").delete(i); });
+    await ecrireSeul(["seances"], t => { t.objectStore("seances").delete(i); });
     seances = seances.filter(s => s.id !== i); aller("historique"); info("Séance supprimée");
   },
   metrique(v){ metrique = v; dessiner(); },
   mois(v){ mois = new Date(mois.getFullYear(), mois.getMonth() + +v, 1); dessiner(); },
   ajouter: () => demanderNom("Ajouter un exercice", cherche.trim(), "ajout", filtre),
-  renommer: () => demanderNom("Modifier l’exercice", exo(vue.id).nom, "renom", groupe(exo(vue.id)), exo(vue.id).pas || PAS_KG),
+  renommer: () => demanderNom("Modifier l’exercice", exo(vue.id).nom, "renom", groupe(exo(vue.id)), exo(vue.id)),
   nouvelExo: v => demanderNom("Créer un exercice", maj(v), "creation", filtre),
   filtrer(v){ filtre = v; const x = $("puces").scrollLeft; $("puces").innerHTML = puces(); $("puces").scrollLeft = x; lister(); },
   async supExo(){
     const i = vue.id;
     if (!await demander("Supprimer cet exercice ?", "Il n’a aucune série enregistrée.", "Supprimer")) return;
-    await ecrire(["exercices"], t => { t.objectStore("exercices").delete(i); });
+    await ecrireSeul(["exercices"], t => { t.objectStore("exercices").delete(i); });
     exercices = exercices.filter(e => e.id !== i); aller("exercices");
   },
   fenSauvegarde(){
@@ -636,7 +655,15 @@ const A = {
   },
   exporter, restaurer: () => $("fichier").click()
 };
-document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+let dernierValider = -1e4;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b || b.disabled || occupe) return;
+  if (b.dataset.a === "valider") {   // un double appui ne doit pas noter deux séries
+    if (e.timeStamp - dernierValider < 300) return;
+    dernierValider = e.timeStamp;
+  }
+  A[b.dataset.a](b.dataset.v);
+});
 document.addEventListener("input", e => { 
   if (e.target.id === "q") { cherche = e.target.value; lister(); }
   if (e.target.matches(".val input")) { const v = parseFloat(e.target.value.replace(",", ".")); if (v >= 0) brouillon[e.target.id] = v; }
@@ -667,7 +694,7 @@ document.addEventListener("submit", e => {
   const err = !nom ? "Écris un nom." : autre && !(renom && autre.id === vue.id) ? "Cet exercice existe déjà." : !g ? "Choisis un groupe musculaire." : "";
   if (err) { $("err").textContent = err; $("err").hidden = false; return; }
   fermer();
-  if (renom) { const x = exo(vue.id); x.nom = nom; x.groupe = g; x.pas = Number(e.target.querySelector("[name=pas]:checked").value); poser("exercices", x); dessiner(); } else if (action === "creation") prendre(creer(nom, g).id); else { creer(nom, g); aller("exercices"); }
+  if (renom) { const x = exo(vue.id); x.nom = nom; x.groupe = g; x.pas = Number(e.target.querySelector("[name=pas]:checked").value); x.corps = !!e.target.querySelector("[name=corps]:checked").value; poser("exercices", x); dessiner(); } else if (action === "creation") prendre(creer(nom, g).id); else { creer(nom, g); aller("exercices"); }
 });
 let larg = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== larg) { larg = innerWidth; if (!/seance|choix/.test(vue.nom)) dessiner(); } });
