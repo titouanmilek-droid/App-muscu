@@ -70,11 +70,21 @@ fieldset label{position:relative}fieldset input{position:absolute;inset:0;opacit
 svg{display:block;flex:none}
 nav,.bas{position:fixed;left:0;right:0;bottom:0;background:var(--bg);z-index:2}
 nav{border-top:2px solid var(--trait)}
-nav div{max-width:560px;margin:auto;padding:8px 16px calc(var(--bas) + 8px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav div{max-width:560px;margin:auto;padding:8px 10px calc(var(--bas) + 8px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(max-width:360px){nav button{font-size:12px}}
 nav button{height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:800;color:var(--doux);border:2px solid transparent;border-radius:16px}
 nav svg{width:26px;height:26px;fill:#8A8A98}
 nav [aria-current]{color:var(--ink);border-color:var(--accent);background:#3A1A12}nav [aria-current] svg{fill:var(--accent)}
 .bas{bottom:calc(var(--bas) + 76px)}.bas div{max-width:560px;margin:auto;padding:10px 16px 9px}
+/* Rangs */
+.jauge{display:block;height:14px;margin:6px 0;border-radius:7px;background:var(--trait);overflow:hidden}.jauge span{display:block;height:100%;border-radius:7px}
+.classe{padding-left:10px;gap:12px}.classe .n{font-size:18px}.vierge{border-style:dashed;border-bottom-width:2px}.vierge .n{font-size:18px}
+.echelon{display:flex;align-items:center;gap:12px;height:46px;padding:0 12px 0 6px;border:2px solid transparent;border-radius:15px;font-weight:800;color:var(--doux)}.ici{border-color:var(--accent);background:#3A1A12;color:var(--ink)}
+.defile{display:flex;gap:18px;overflow-x:auto;margin:20px -16px 0;padding:0 16px;scrollbar-width:none}.defile>span{flex:none;display:grid;justify-items:center;gap:8px}
+.montee{min-height:100dvh;padding:calc(var(--haut) + 48px) 20px calc(var(--bas) + 24px);display:flex;flex-direction:column;align-items:center;text-align:center;background:repeating-conic-gradient(from 0deg at 50% 40%,var(--accent) 0 11.25deg,var(--accentO) 11.25deg 22.5deg)}
+.nuit{background:repeating-conic-gradient(from 0deg at 50% 40%,#2B2B35 0 11.25deg,var(--bg) 11.25deg 22.5deg)}.nuit .passage{background:var(--touche)}
+.montee h1{font-size:44px;margin-top:4px}.montee .grande{margin:26px 0}.montee .cta{margin-top:auto;background:var(--ambre);--o:var(--ambreO);color:var(--bg)}
+.passage{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:6px 18px;border-radius:20px;background:var(--bg)}
 /* Séance en cours */
 .seance{height:100dvh;display:flex;flex-direction:column;padding-top:calc(var(--haut) + 4px)}
 .seance h1{font-size:29px}
@@ -138,6 +148,61 @@ const GROUPES = {
 };
 // Exercices au poids du corps : la charge notée est seulement le poids ajouté
 const POIDS_DU_CORPS = ["Tractions","Dips","Pompes","Extensions au banc à lombaires","Superman","Relevé de jambes","Crunch"];
+// Rangs : 1RM en kg pour passer Fonte, Acier, Braise, Or, Diamant. [homme de 80 kg], [femme de 60 kg]
+// Source : tableaux de strengthlevel.com (débutant à élite). m = machine ou poulie, e = estimation sans tableau, c = poids du corps compris
+const NIVEAUX = {
+  "Développé couché": [[49,70,96,127,160],[19,33,51,72,97]],
+  "Développé incliné": [[43,63,86,114,144],[15,27,43,63,85]],
+  "Développé couché haltères": [[17,26,38,53,69],[7,13,20,30,40]],
+  "Développé incliné haltères": [[19,27,38,50,64],[8,13,20,28,38]],
+  "Écarté poulie": [[7,18,35,57,84],[4,10,19,31,45],"m"],
+  "Pec deck": [[37,58,85,118,154],[13,24,40,59,80],"m"],
+  "Pompes": [[49,70,96,127,160],[19,33,51,72,97],"ce"],
+  "Tractions": [[77,93,111,132,153],[44,55,68,83,98],"c"],
+  "Tirage vertical": [[42,60,82,107,134],[23,34,47,63,80],"m"],
+  "Tirage horizontal": [[41,60,84,112,142],[22,33,48,65,84],"m"],
+  "Rowing barre": [[43,62,87,116,147],[18,30,44,62,82]],
+  "Rowing haltère": [[17,27,42,59,78],[9,14,22,30,40]],
+  "Pull-over poulie": [[18,31,49,71,96],[10,18,29,43,58],"me"],
+  "Soulevé de terre": [[80,113,154,202,253],[41,63,91,124,160]],
+  "Machine lombaires": [[41,69,105,150,199],[28,46,71,101,134],"m"],
+  "Good morning": [[35,55,81,112,146],[18,30,46,66,88],"e"],
+  "Développé militaire": [[32,45,63,83,105],[15,23,33,45,59]],
+  "Développé épaules haltères": [[13,21,30,42,55],[6,10,15,21,28]],
+  "Élévations latérales": [[4,9,16,24,34],[3,6,9,13,18]],
+  "Oiseau": [[5,11,19,30,42],[3,6,10,15,21],"e"],
+  "Oiseau unilatéral": [[5,11,19,30,42],[3,6,10,15,21],"e"],
+  "Face pull": [[14,27,45,68,95],[11,20,33,49,68],"m"],
+  "Curl barre": [[19,30,45,62,82],[8,15,24,36,50]],
+  "Curl haltères": [[7,13,21,31,42],[4,7,12,18,25]],
+  "Curl marteau": [[9,15,23,32,43],[5,8,12,18,23]],
+  "Curl pupitre": [[18,29,43,60,79],[9,16,25,37,50]],
+  "Curl pupitre machine": [[18,29,43,60,79],[9,16,25,37,50],"me"],
+  "Curl poulie": [[17,30,48,70,95],[9,16,26,39,53],"me"],
+  "Dips": [[83,104,129,158,189],[45,59,77,97,119],"c"],
+  "Dips machine": [[60,88,123,164,209],[30,47,69,96,126],"me"],
+  "Extension triceps corde": [[15,27,44,65,89],[8,15,25,37,51],"m"],
+  "Extension triceps barre en V": [[19,34,54,79,107],[9,18,30,45,62],"m"],
+  "Extensions nuque": [[17,28,42,59,78],[7,13,21,31,42],"e"],
+  "Barre au front": [[17,28,42,59,78],[7,13,21,31,42]],
+  "Développé couché serré": [[49,69,93,122,152],[21,34,50,70,92]],
+  "Squat": [[66,95,131,173,219],[32,51,76,105,137]],
+  "Presse à cuisses": [[96,153,227,316,414],[52,94,151,222,302],"m"],
+  "Presse horizontale": [[66,110,168,238,316],[41,71,112,162,219],"m"],
+  "Fentes": [[10,19,31,47,65],[6,12,20,30,41],"e"],
+  "Leg extension": [[43,68,99,137,179],[23,39,61,88,119],"m"],
+  "Leg curl allongé": [[26,43,63,89,116],[15,25,37,53,70],"m"],
+  "Leg curl assis": [[35,55,80,110,143],[20,32,49,69,92],"m"],
+  "Soulevé de terre roumain": [[58,87,122,164,210],[31,48,68,93,120]],
+  "Hip thrust": [[45,85,140,208,286],[35,64,102,149,203]],
+  "Machine abducteurs": [[34,59,92,132,178],[27,46,71,102,136],"m"],
+  "Machine adducteurs": [[38,64,99,142,190],[23,42,67,98,133],"m"],
+  "Mollets debout": [[43,82,137,205,284],[22,49,89,140,200],"m"],
+  "Relevé de jambes": [[77,97,121,149,178],[55,70,87,107,128],"c"],
+  "Crunch": [[80,132,202,288,387],[48,89,145,215,295],"c"],
+  "Crunch poulie": [[23,41,65,95,128],[16,29,48,72,98],"m"]
+};
+const SEANCES_RANG = 5;             // le rang vient du meilleur résultat des x dernières séances de l'exercice
 /* ======================================================================= */
 
 const $ = id => document.getElementById(id);
@@ -201,7 +266,7 @@ const poser = (m, o) => ecrire([m], t => { t.objectStore(m).put(structuredClone(
 const divers = (cle, val) => ecrire(["divers"], t => { t.objectStore("divers").put({id:cle, val:structuredClone(val)}); });
 
 /* ---------- Données en mémoire ---------- */
-let exercices = [], seances = [], cours = null, sauvegarde = null;
+let exercices = [], seances = [], cours = null, sauvegarde = null, profil = null;   // profil = {poids, sexe}
 const trier = () => seances.sort((a, b) => a.date - b.date);
 const exo = i => exercices.find(e => e.id === i) || (i.startsWith("s:") ? {id:i, nom:i.slice(2), propose:true} : {id:i, nom:"Exercice supprimé"});   // "s:" = exercice proposé, jamais utilisé
 const tetes = l => l.filter(s => !s.d);   // séries sans les paliers de dégressif, qui portent d:true
@@ -259,6 +324,71 @@ function gain(p, c){
 }
 const signe = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fr(Math.abs(n));
 
+/* ---------- Rangs ---------- */
+const RANGS = [
+  {nom:"Rouille", corps:"#9A5A34", ombre:"#5F3318", texte:"#E09A70"},
+  {nom:"Fonte", corps:"#5E5E6E", ombre:"#34343F", texte:"#B4B4C0"},
+  {nom:"Acier", corps:"#AEBBCB", ombre:"#6B7889", texte:"#AEBBCB", bandeau:"#FF5722"},
+  {nom:"Braise", corps:"#FF5722", ombre:"#B8360D", texte:"#FF7A4F", bandeau:"#FFC107"},
+  {nom:"Or", corps:"#FFC107", ombre:"#B88700", texte:"#FFC107", bandeau:"#FF3B30"},
+  {nom:"Diamant", corps:"#7FE3F5", ombre:"#2C97B0", texte:"#7FE3F5", bandeau:"#FFFFFF"},
+  {nom:"Légende", corps:"#FF3B30", ombre:"#8E1712", texte:"#FF7A70", bandeau:"#FFC107"}
+];
+const DERNIER = RANGS.length - 1;
+const PAR_NOM = Object.fromEntries(Object.entries(NIVEAUX).map(([nom, n]) => [net(nom), n]));
+const niveau = e => PAR_NOM[net(e.nom)];
+const type = (e, k) => (niveau(e)[2] || "").includes(k);
+const demi = x => Math.round(x * 2) / 2;
+// Paliers adaptés au poids de la personne (la force augmente moins vite que le poids). Légende : 15 % au-dessus de l'élite
+function paliers(e){
+  const femme = profil.sexe === "f", l = niveau(e)[femme ? 1 : 0], k = (profil.poids / (femme ? 60 : 80)) ** (2 / 3);
+  return [...l, l[4] * 1.15].map(x => demi(x * k));
+}
+// Poids du corps réellement soulevé : environ 65 % pour les pompes
+const porte = e => type(e, "c") && e.corps !== false ? profil.poids * (net(e.nom) === "pompes" ? .65 : 1) : 0;
+// Au-delà de 15 répétitions avec charge, l'estimation gonfle trop : on n'en compte que 15
+const force = (e, s) => rm({kg:s.kg + porte(e), reps:porte(e) ? s.reps : Math.min(s.reps, 15)});
+function rangExo(e){
+  if (!niveau(e)) return null;
+  const p = perfs(e.id); if (!p.length) return null;
+  const serie = p.slice(-SEANCES_RANG).flatMap(x => tetes(x.series)).reduce((a, b) => force(e, b) > force(e, a) ? b : a);
+  const v = demi(force(e, serie)), l = paliers(e), n = l.filter(x => v >= x).length, bas = n ? l[n - 1] : 0;
+  return {e, serie, v, l, n, avance:n === DERNIER ? 1 : (v - bas) / (l[n] - bas), libre:!type(e, "m"), nb:p.length};
+}
+// Rang d'un groupe : son meilleur exercice. Barre, haltères et poids du corps passent avant les machines dès 3 séances
+function rangGroupe(g){
+  const l = exercices.filter(e => groupe(e) === g).map(rangExo).filter(Boolean), sur = l.filter(x => x.libre && x.nb >= 3);
+  return (sur.length ? sur : l).reduce((a, b) => !a || b.n + b.avance > a.n + a.avance ? b : a, null);
+}
+const GROUPES_CLASSES = Object.keys(GROUPES).filter(g => GROUPES[g].some(nom => NIVEAUX[nom]));
+const tousRangs = () => Object.fromEntries(GROUPES_CLASSES.map(g => [g, rangGroupe(g)?.n ?? -1]));
+// Un palier en clair : des kilos, ou des répétitions au poids du corps, ou du poids ajouté quand il en faudrait trop
+function palierClair(e, x){
+  const p = porte(e); if (!p) return `${fr(x)} kg`;
+  const reps = Math.max(1, Math.ceil(30 * (x / p - 1)));
+  return reps > 20 && /^(tractions|dips)$/.test(net(e.nom)) ? `+${fr(demi(x - p))} kg` : `${reps} rép.`;
+}
+function manque(x){
+  if (x.n === DERNIER) return "Rang maximum atteint";
+  const p = porte(x.e), but = x.l[x.n];
+  if (!p) return `Encore ${fr(but - x.v)} kg`;
+  return `Encore ${pl(Math.max(1, Math.ceil(30 * (but / (p + x.serie.kg) - 1)) - x.serie.reps), "répétition")}`;
+}
+function mascotteRang(i, l){
+  const {nom, corps, ombre, bandeau} = RANGS[i], encre = i === 1 ? "#101015" : "#2A0E08", trait = (d, w = 5) => `<path d="${d}" fill="none" stroke="${encre}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const rire = `<path d="M44 94Q60 113 76 94Z" fill="${encre}" stroke="${encre}" stroke-width="4" stroke-linejoin="round"/><path d="M52 102Q60 97 68 102Q60 107 52 102Z" fill="#FF3B30"/>`;
+  const derriere = i === 6 ? `<path d="M60 122C20 122-2 98 4 66C6 56 2 46 0 36C10 40 16 46 18 52C22 40 18 26 10 14C26 18 34 28 36 38L84 38C86 28 94 18 110 14C102 26 98 40 102 52C104 46 110 40 120 36C118 46 114 56 116 66C122 98 100 122 60 122Z" fill="#FF7A1A"/><path d="M60 118C28 118 8 98 13 72C14 66 13 60 11 54C20 58 24 62 26 66L94 66C96 62 100 58 109 54C107 60 106 66 107 72C112 98 92 118 60 118Z" fill="#FFC107"/>` : "";
+  const matiere = ["<path d=\"M22 58Q32 46 42 52Q40 64 28 66Z\" fill=\"#6E3C1E\"/><circle cx=\"92\" cy=\"96\" r=\"7\" fill=\"#6E3C1E\"/><circle cx=\"82\" cy=\"106\" r=\"3.5\" fill=\"#6E3C1E\"/><g transform=\"rotate(-24 88 54)\"><rect x=\"74\" y=\"49\" width=\"28\" height=\"11\" rx=\"5\" fill=\"#F0D2B0\"/><rect x=\"83\" y=\"49\" width=\"10\" height=\"11\" fill=\"#D9B188\"/></g>", "", "<path d=\"M20 92L44 40L54 38L28 102Z\" fill=\"#fff\" opacity=\".28\"/>", "", "", "<path d=\"M60 36L30 50L15 80L36 110L60 116L84 110L105 80L90 50Z\" fill=\"#B5F1FB\" opacity=\".55\"/><path d=\"M60 36L48 60L15 80M60 36L72 60L105 80M36 110L48 60H72L84 110\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" opacity=\".7\"/>", ""][i];
+  const visage = [
+    `<path d="M33 79A11 11 0 0 1 55 79ZM65 79A11 11 0 0 1 87 79Z" fill="${ombre}"/>` + trait("M50 100Q60 94 70 100"), trait("M50 98H70"), trait("M47 96Q60 105 73 96"), rire,
+    `<path d="M30 70H56V80Q56 90 44 90Q31 90 30 80ZM64 70H90V80Q89 90 76 90Q64 90 64 80ZM54 73H66" fill="#0F0F11" stroke="#0F0F11" stroke-width="4" stroke-linejoin="round"/><path d="M36 75H42M70 75H76" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + trait("M46 99Q62 109 75 96"), rire, trait("M33 60L51 66M87 60L69 66") + rire][i];
+  const couronne = i >= 5 ? `<path d="M38 6L34-16L48-6L60-20L72-6L86-16L82 6Z" fill="#FFC107" stroke="#B88700" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="-3" r="3.5" fill="#FF3B30"/>` : "";
+  const eclats = i === 5 ? `<path d="M108 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM8 24l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>` : "";
+  return `<svg width="${l}" height="${Math.round(l * 1.156)}" viewBox="-4 -22 128 148" role="img" aria-label="Mascotte ${nom}">${derriere}<path d="M38 50L32 24Q31 9 46 9H74Q89 9 88 24L82 50" fill="none" stroke="${ombre}" stroke-width="13" stroke-linejoin="round"/><path d="M37 24Q36 11 47 9" fill="none" stroke="${corps}" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="80" rx="46" ry="42" fill="${ombre}"/><ellipse cx="60" cy="76" rx="46" ry="40" fill="${corps}"/>${matiere}${bandeau ? `<path d="M17 63Q60 42 103 63L105 72Q60 51 15 72Z" fill="${bandeau}"/>` : ""}<g fill="#fff"><ellipse cx="44" cy="79" rx="10" ry="11"/><ellipse cx="76" cy="79" rx="10" ry="11"/></g><g fill="#0F0F11"><circle cx="46" cy="80" r="5.5"/><circle cx="74" cy="80" r="5.5"/></g><g fill="#fff"><circle cx="48" cy="77.5" r="2"/><circle cx="76" cy="77.5" r="2"/></g>${visage}${couronne}${eclats}</svg>`;
+}
+const jauge = x => `<span class="jauge"><span style="width:${Math.max(4, Math.round(x.avance * 100))}%;background:${RANGS[Math.min(x.n + 1, DERNIER)].texte}"></span></span>`;
+const nomRang = i => `<span class="n" style="color:${RANGS[i].texte}">${RANGS[i].nom}</span>`;
+
 /* ---------- Mascotte et étoile ---------- */
 const mascotte = (l, fiere) => `<svg width="${l}" height="${Math.round(l * 1.21)}" viewBox="8 0 104 126" role="img" aria-label="Mascotte kettlebell">
 <path d="M38 50 L32 24 Q31 9 46 9 H74 Q89 9 88 24 L82 50" fill="none" stroke="#B8360D" stroke-width="13" stroke-linejoin="round"/><path d="M37 24 Q36 11 47 9" fill="none" stroke="#FF5722" stroke-width="6" stroke-linecap="round"/>
@@ -304,7 +434,7 @@ function courbe(p, c){
 }
 
 /* ---------- Écrans ---------- */
-let vue = {nom:"accueil"}, metrique = "rm", mois = null, brouillon = null, cherche = "", filtre = "", lien = null;   // lien = exercice qui attend son partenaire de bi-set
+let vue = {nom:"accueil"}, metrique = "rm", mois = null, brouillon = null, cherche = "", filtre = "", lien = null, montees = [], bilan = null;   // montees = rangs gagnés à fêter, lien = exercice qui attend son partenaire de bi-set
 const VUES = {
   accueil(){
     if (!seances.length) return `<div class="page">${accueillir(long(new Date()), "Prêt pour ta première séance ?")}
@@ -369,6 +499,31 @@ const VUES = {
       <div class="panneau" style="margin-top:20px"><h2 style="font-size:22px;margin-bottom:10px">Performances</h2>${tout.map(x => `<button class="rang ${x === rec && p.length > 1 ? "rec" : ""}" data-a="detail" data-v="${x.seance}"><span class="doux" style="width:66px">${court(x.date)}</span><span class="t">${resume(x.series)}${x.bi ? `<span class="doux">En bi-set</span>` : ""}</span>${x === rec && p.length > 1 ? `${ETOILE}<span class="acc">Record</span>` : ""}</button>`).reverse().join("")}</div>${gerer}</div>`;
   },
 
+  rangs(){
+    if (!profil) return `<div class="page">${accueillir("Rangs", "Quel est ton niveau ?")}<div class="m"><p style="margin-top:20px;font-size:17px">Chaque muscle a son rang, de Rouille à Légende, selon ta force et ton poids.</p>
+      <div class="defile">${RANGS.map((x, i) => `<span>${mascotteRang(i, 64)}${nomRang(i)}</span>`).join("")}</div><button class="cta" data-a="fenProfil" style="margin-top:22px">Commencer</button></div></div>`;
+    return `<div class="page"><div class="m entre"><h1>Rangs</h1><button class="t2" data-a="fenProfil">Mon poids : ${fr(profil.poids)} kg</button></div><div class="panneau" style="margin-top:14px">${GROUPES_CLASSES.map(g => {
+      const x = rangGroupe(g);
+      return x ? `<button class="rang classe" data-a="rang" data-v="${g}">${mascotteRang(x.n, 64)}<span class="t"><span class="entre"><span class="n">${g}</span>${nomRang(x.n)}</span>${jauge(x)}<span class="doux">${manque(x)}${x.n < DERNIER ? " : " + esc(x.e.nom[0].toLowerCase() + x.e.nom.slice(1)) : ""}</span></span></button>`
+        : `<div class="rang vierge"><span class="t"><span class="n">${g}</span><span class="doux">Pas encore classé. Par exemple : ${GROUPES[g].find(nom => NIVEAUX[nom]).toLowerCase()}</span></span></div>`;
+    }).join("")}</div></div>`;
+  },
+
+  rang(){
+    const g = vue.id, x = rangGroupe(g), e = x.e;
+    return `<div class="page"><div class="m"><button class="lien ligne" data-a="rangs" style="gap:4px">${RETOUR}Rangs</button>
+      <div class="carte" style="display:flex;align-items:center;padding:14px 16px;gap:16px">${mascotteRang(x.n, 116)}<div style="flex:1"><h1 style="font-size:25px">${g}</h1><div style="font-size:30px;margin:2px 0 10px">${nomRang(x.n)}</div>${jauge(x)}<p style="font-weight:800;font-size:15px;margin-top:8px">${manque(x)}${x.n < DERNIER ? ` pour ${RANGS[x.n + 1].nom}` : ""}</p></div></div>
+      <p class="doux" style="margin:14px 0">Ton meilleur résultat des ${SEANCES_RANG} dernières séances de cet exercice : <b style="color:var(--ink);font-weight:900">${esc(e.nom)}, ${abrege(x.serie)}</b>${porte(e) ? "" : `, soit ${fr(x.v)} kg estimés`} ; une pause ne fait pas baisser ton rang.</p>
+      <div class="carte" style="padding:8px">${RANGS.map((y, i) => `<div class="echelon ${i === x.n ? "ici" : ""}">${mascotteRang(i, 34)}<span style="flex:1;font-size:17px">${nomRang(i)}</span><span>${i ? "dès " + palierClair(e, x.l[i - 1]) : "début"}</span></div>`).reverse().join("")}</div>
+      ${/halt|laterales|oiseau|fentes/.test(net(e.nom)) ? `<p class="doux" style="margin-top:14px">Note le poids d’un seul haltère, sinon ton rang sera faux.</p>` : ""}${type(e, "m") || type(e, "e") ? `<p class="doux" style="margin-top:14px">Rang approximatif : ${type(e, "m") ? "la charge change d’une machine à l’autre." : "il n’existe pas de tableau précis pour cet exercice."}</p>` : ""}</div></div>`;
+  },
+
+  montee(){
+    const {g, de, a} = montees[0];
+    return `<div class="montee ${a === 3 || a === 6 ? "nuit" : ""}"><p class="n" style="font-size:26px">${g}</p><h1>${de < 0 ? "Premier rang :" : "Tu passes"} ${RANGS[a].nom} !</h1><div class="grande">${mascotteRang(a, Math.min(264, innerWidth * .66, innerHeight * .36))}</div>
+      ${de < 0 ? "" : `<div class="passage">${mascotteRang(de, 46)}<svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path d="M3 10h20M16 3l7 7-7 7" fill="none" stroke="var(--ambre)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${mascotteRang(a, 46)}</div>`}<button class="cta" data-a="continuer">Continuer</button></div>`;
+  },
+
   historique(){
     const auj = new Date(); mois ??= new Date(auj.getFullYear(), auj.getMonth(), 1);
     const a = mois.getFullYear(), mo = mois.getMonth(), nb = new Date(a, mo + 1, 0).getDate(), vide = (mois.getDay() + 6) % 7;
@@ -426,10 +581,10 @@ function rappel(texte){
 }
 
 /* ---------- Affichage ---------- */
-const NAV = [["accueil","Accueil",'<path d="M3 11.5L12 4l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15V15H9v6.5H4.5A1.5 1.5 0 0 1 3 20z"/>'],["exercices","Exercices",'<path d="M9 10.5h6v3H9z"/><rect x="1.5" y="9" width="4" height="6" rx="1.5"/><rect x="5" y="5" width="4.5" height="14" rx="2"/><rect x="14.5" y="5" width="4.5" height="14" rx="2"/><rect x="18.5" y="9" width="4" height="6" rx="1.5"/>'],["historique","Historique",'<rect x="6.5" y="2" width="3" height="6" rx="1.5"/><rect x="14.5" y="2" width="3" height="6" rx="1.5"/><path fill-rule="evenodd" d="M7 5h10a4 4 0 0 1 4 4v8.5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM6 11v2.5h12V11zM6 15.5V18h8v-2.5z"/>']];
+const NAV = [["accueil","Accueil",'<path d="M3 11.5L12 4l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15V15H9v6.5H4.5A1.5 1.5 0 0 1 3 20z"/>'],["exercices","Exercices",'<path d="M9 10.5h6v3H9z"/><rect x="1.5" y="9" width="4" height="6" rx="1.5"/><rect x="5" y="5" width="4.5" height="14" rx="2"/><rect x="14.5" y="5" width="4.5" height="14" rx="2"/><rect x="18.5" y="9" width="4" height="6" rx="1.5"/>'],["rangs","Rangs",'<path fill-rule="evenodd" d="M6 3h12v2h3v4a5 5 0 0 1-4 4.9A6 6 0 0 1 13.5 17v2H17v3H7v-3h3.5v-2A6 6 0 0 1 7 13.9 5 5 0 0 1 3 9V5h3zm0 4.5H5V9a3 3 0 0 0 1 2.2zm12 0v3.7A3 3 0 0 0 19 9V7.5z"/>'],["historique","Historique",'<rect x="6.5" y="2" width="3" height="6" rx="1.5"/><rect x="14.5" y="2" width="3" height="6" rx="1.5"/><path fill-rule="evenodd" d="M7 5h10a4 4 0 0 1 4 4v8.5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zM6 11v2.5h12V11zM6 15.5V18h8v-2.5z"/>']];
 function dessiner(){
   $("app").innerHTML = VUES[vue.nom]();
-  const plein = vue.nom === "seance" || vue.nom === "choix", actif = {exercice:"exercices", detail:"historique"}[vue.nom] || vue.nom;
+  const plein = ["seance", "choix", "montee"].includes(vue.nom), actif = {exercice:"exercices", detail:"historique", rang:"rangs"}[vue.nom] || vue.nom;
   $("nav").hidden = plein;
   if (!plein && (cours || vue.nom === "accueil")) {
     $("app").firstElementChild.classList.add("avecBouton");
@@ -500,7 +655,7 @@ function lireSaisie(){
 /* ---------- Sauvegarde et restauration ---------- */
 async function exporter(){
   const quandS = Date.now(), nom = `muscu-${isoJour(quandS)}.json`;
-  const contenu = JSON.stringify({app:"muscu", version:2, date:quandS, exercices, seances}, null, 1);
+  const contenu = JSON.stringify({app:"muscu", version:2, date:quandS, profil, exercices, seances}, null, 1);
   const fichiers = [new File([contenu], nom, {type:"application/json"}), new File([contenu], nom.replace(".json", ".txt"), {type:"text/plain"})];
   const partage = matchMedia("(pointer:coarse)").matches && fichiers.find(f => navigator.canShare?.({files:[f]}));
   try {
@@ -510,12 +665,13 @@ async function exporter(){
   sauvegarde = quandS; divers("sauvegarde", quandS); fermer(); dessiner(); info("Sauvegarde créée");
 }
 async function importer(f){
-  let ex, se, copie;
+  let ex, se, copie, pr;
   try {
     const o = JSON.parse(await f.text()); if (o.app !== "muscu") throw 0; copie = Number(o.date) || null;
     const n = (v, a, b) => { v = Number(v); if (!(v >= a && v <= b)) throw 0; return v; };
     const code = v => { if (!/^[\w-]{1,40}$/.test(v)) throw 0; return String(v); };
     ex = o.exercices.map(e => ({id:code(e.id), nom:String(e.nom).slice(0, 60) || "Exercice", ...(Object.hasOwn(GROUPES, e.groupe) ? {groupe:e.groupe} : {}), ...(PAS_POSSIBLES.includes(e.pas) ? {pas:e.pas} : {}), ...(typeof e.corps === "boolean" ? {corps:e.corps} : {})}));
+    pr = o.profil ? {poids:n(o.profil.poids, 30, 250), sexe:o.profil.sexe === "f" ? "f" : "h"} : null;
     if (!(o.version >= 2)) versV2(ex);
     se = o.seances.map(s => ({id:code(s.id), date:n(s.date, 0, 864e13), modif:n(s.modif || s.date, 0, 864e13), exos:nettoyerBi(s.exos.map(e => ({ex:code(e.ex), ...(e.bi ? {bi:code(e.bi)} : {}), series:e.series.map((x, i) => ({kg:n(x.kg, 0, 1000), reps:Math.round(n(x.reps, 1, 999)), ...(x.d && i ? {d:true} : {})}))})).filter(e => e.series.length))})).filter(s => s.exos.length);
   } catch { return info("Ce fichier n’est pas une sauvegarde Muscu"); }
@@ -526,13 +682,14 @@ async function importer(f){
   const garde = se.filter(s => { const d = seances.find(x => x.id === s.id); return !d || s.modif > (d.modif || d.date); });
   await ecrireSeul(["exercices", "seances"], t => { nouveaux.forEach(e => t.objectStore("exercices").put(e)); garde.forEach(s => t.objectStore("seances").put(s)); });
   if (!sauvegarde && !seances.length && copie) { sauvegarde = copie; divers("sauvegarde", copie); }
+  if (!profil && pr) { profil = pr; divers("profil", pr); }
   exercices.push(...nouveaux); seances = seances.filter(s => !garde.some(g => g.id === s.id)).concat(garde); trier();
   aller("accueil"); info(`${pl(garde.length, "séance")} restaurée${garde.length > 1 ? "s" : ""}`);
 }
 
 /* ---------- Actions des boutons ---------- */
 const A = {
-  accueil: () => aller("accueil"), exercices: () => aller("exercices"), historique: () => aller("historique"),
+  accueil: () => aller("accueil"), exercices: () => aller("exercices"), rangs: () => aller("rangs"), rang: v => aller("rang", v), historique: () => aller("historique"),
   exercice: v => aller("exercice", v), detail: v => aller("detail", v),
   fermer, oui: () => { const r = reponse; reponse = null; fermer(); r?.(true); },
   nouvelle(){
@@ -618,13 +775,25 @@ const A = {
   },
   async enregistrer(){
     fermer();
+    const avant = profil && !cours.edition ? tousRangs() : null;
     const s = {id:cours.id, date:cours.date, modif:Date.now(), exos:seriesNotees()};
     await ecrireSeul(["seances", "divers"], t => { t.objectStore("seances").put(structuredClone(s)); t.objectStore("divers").put({id:"cours", val:null}); });
     seances = seances.filter(x => x.id !== s.id).concat(s); trier();
-    const nouvelle = !cours.edition; clore(); aller("detail", s.id);
-    if (nouvelle) boite(`<div class="ligne" style="gap:16px">${mascotte(72)}<h2>Séance enregistrée, bravo !</h2></div><p>Mets-la à l’abri dans iCloud Drive. Le fichier contient toutes tes séances.</p><div class="pile"><button class="cta" data-a="exporter">Sauvegarder</button><button class="t2" data-a="fermer">Plus tard</button></div>`);
-    else info("Séance enregistrée");
+    const nouvelle = !cours.edition; clore();
+    const apres = avant ? tousRangs() : {}, change = Object.keys(apres).filter(g => apres[g] !== avant[g]).map(g => ({g, de:avant[g], a:apres[g]}));
+    montees = change.filter(x => x.a > x.de); bilan = {id:s.id, nouvelle, baisses:change.filter(x => x.a < x.de)};
+    if (montees.length) aller("montee"); else A.bilanSeance();
+    if (!nouvelle) info("Séance enregistrée");
     navigator.storage?.persist?.().catch(() => {});
+  },
+  continuer(){ montees.shift(); montees.length ? dessiner() : A.bilanSeance(); },
+  bilanSeance(){
+    const {id:i, nouvelle, baisses} = bilan; aller("detail", i); if (!nouvelle) return;
+    boite(`<div class="ligne" style="gap:16px">${mascotte(72)}<h2>Séance enregistrée, bravo !</h2></div>${baisses.length ? `<p>${baisses.map(x => `${x.g} : retour au rang ${RANGS[x.a].nom}.`).join(" ")}</p>` : ""}<p>Mets-la à l’abri dans iCloud Drive. Le fichier contient toutes tes séances.</p><div class="pile"><button class="cta" data-a="exporter">Sauvegarder</button><button class="t2" data-a="fermer">Plus tard</button></div>`);
+  },
+  fenProfil(){
+    boite(`<form id="fprofil"><h2>Pour calculer tes rangs</h2><p>Ces informations restent sur ton iPhone et dans ta sauvegarde.</p><label class="entre" style="margin-top:14px">Mon poids (kg)<input class="champ" id="poids" inputmode="decimal" autocomplete="off" maxlength="6" value="${profil ? String(profil.poids).replace(".", ",") : ""}" style="width:110px;text-align:center"></label>
+      <fieldset><legend>Tableaux de force à utiliser</legend>${[["h", "Homme"], ["f", "Femme"]].map(([v, n]) => `<label><input type="radio" name="sexe" value="${v}" ${profil?.sexe === v ? "checked" : ""}><span>${n}</span></label>`).join("")}</fieldset><p class="acc" id="err" hidden></p><div class="pile"><button class="cta">Enregistrer</button><button type="button" class="t2" data-a="fermer">Annuler</button></div></form>`);
   },
   modSeance(){
     if (cours) return info("Termine d’abord la séance en cours");
@@ -689,7 +858,14 @@ document.addEventListener("change", async e => {
   }
 });
 document.addEventListener("submit", e => {
-  e.preventDefault(); if (e.target.id !== "fnom") return;
+  e.preventDefault();
+  if (e.target.id === "fprofil") {
+    const poids = parseFloat($("poids").value.replace(",", ".")), sexe = e.target.querySelector("[name=sexe]:checked")?.value;
+    const manqueP = !(poids >= 30 && poids <= 250) ? "Écris ton poids en kilos." : !sexe ? "Choisis un tableau." : "";
+    if (manqueP) { $("err").textContent = manqueP; $("err").hidden = false; return; }
+    profil = {poids:Math.round(poids * 10) / 10, sexe}; divers("profil", profil); fermer(); aller("rangs"); return;
+  }
+  if (e.target.id !== "fnom") return;
   const nom = $("nom").value.trim().replace(/\s+/g, " "), autre = exercices.find(x => net(x.nom) === net(nom)), action = e.target.dataset.f, renom = action === "renom", g = e.target.querySelector("[name=groupe]:checked")?.value || deduit(nom);
   const err = !nom ? "Écris un nom." : autre && !(renom && autre.id === vue.id) ? "Cet exercice existe déjà." : !g ? "Choisis un groupe musculaire." : "";
   if (err) { $("err").textContent = err; $("err").hidden = false; return; }
@@ -705,7 +881,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && af
 (async () => {
   try {
     let d; [exercices, seances, d] = await Promise.all(["exercices", "seances", "divers"].map(lire));
-    cours = d.find(x => x.id === "cours")?.val || null; sauvegarde = d.find(x => x.id === "sauvegarde")?.val || null;
+    cours = d.find(x => x.id === "cours")?.val || null; sauvegarde = d.find(x => x.id === "sauvegarde")?.val || null; profil = d.find(x => x.id === "profil")?.val || null;
     if (!(d.find(x => x.id === "version")?.val >= 2)) { versV2(exercices).forEach(e => poser("exercices", e)); divers("version", 2); }
     if (cours && !cours.edition && !cours.exos.length) cours = null;
     trier(); aller("accueil");
