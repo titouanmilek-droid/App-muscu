@@ -77,6 +77,7 @@ nav svg{width:26px;height:26px;fill:#8A8A98}
 nav [aria-current]{color:var(--ink);border-color:var(--accent);background:#3A1A12}nav [aria-current] svg{fill:var(--accent)}
 .bas{bottom:calc(var(--bas) + 76px)}.bas div{max-width:560px;margin:auto;padding:10px 16px 9px}
 /* Rangs */
+.part{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--fondAmbre);font-weight:800}.part b{color:var(--ambre);font-weight:900}
 .jauge{display:block;height:14px;margin:6px 0;border-radius:7px;background:var(--trait);overflow:hidden}.jauge span{display:block;height:100%;border-radius:7px}
 .classe{padding-left:10px;gap:12px}.classe .n{font-size:18px}.vierge{border-style:dashed;border-bottom-width:2px}.vierge .n{font-size:18px}
 .echelon{display:flex;align-items:center;gap:12px;height:46px;padding:0 12px 0 6px;border:2px solid transparent;border-radius:15px;font-weight:800;color:var(--doux)}.ici{border-color:var(--accent);background:#3A1A12;color:var(--ink)}
@@ -148,7 +149,7 @@ const GROUPES = {
 };
 // Exercices au poids du corps : la charge notée est seulement le poids ajouté
 const POIDS_DU_CORPS = ["Tractions","Dips","Pompes","Extensions au banc à lombaires","Superman","Relevé de jambes","Crunch"];
-// Rangs : 1RM en kg pour passer Fonte, Acier, Braise, Or, Diamant. [homme de 80 kg], [femme de 60 kg]
+// Rangs : 1RM en kg pour passer Fonte, Acier, Braise, Or, Diamant, tous poids confondus. [hommes], [femmes]. AJUSTEMENT les adapte au poids
 // Source : tableaux de strengthlevel.com (débutant à élite). m = machine ou poulie, e = estimation sans tableau, c = poids du corps compris
 const NIVEAUX = {
   "Développé couché": [[49,70,96,127,160],[19,33,51,72,97]],
@@ -202,6 +203,15 @@ const NIVEAUX = {
   "Crunch": [[80,132,202,288,387],[48,89,145,215,295],"c"],
   "Crunch poulie": [[23,41,65,95,128],[16,29,48,72,98],"m"]
 };
+// Passage du tableau général au poids de la personne, calé sur les tableaux par poids du même site.
+// base : correction à 80 kg (homme) ou 60 kg (femme), puissance : effet du poids, plus fort pour les débutants
+const GROS = ["Développé couché","Développé incliné","Développé couché serré","Développé militaire","Rowing barre","Soulevé de terre","Soulevé de terre roumain","Good morning","Squat","Presse à cuisses","Presse horizontale","Hip thrust"];
+const AJUSTEMENT = {
+  gros:  {h:{base:[1.14,1.065,1.015,.974,.943], puissance:[1.34,1.15,1,.88,.8]}, f:{base:[1,.96,.947,.943,.942], puissance:[1,.82,.68,.585,.52]}},
+  autre: {h:{base:[1.14,1.08,1.03,1.01,.985], puissance:[1.1,.9,.76,.68,.6]}, f:{base:[1,.95,.97,.945,.945], puissance:[.87,.67,.56,.47,.4]}},
+  corps: {h:{base:[1,1,1,1,1], puissance:[1.08,.94,.875,.81,.75]}, f:{base:[1,1,1,1,1], puissance:[1.02,.885,.82,.755,.7]}}
+};
+const POURCENTS = [5, 20, 50, 80, 95];   // part des pratiquants dépassée à chacun de ces paliers
 const SEANCES_RANG = 5;             // le rang vient du meilleur résultat des x dernières séances de l'exercice
 /* ======================================================================= */
 
@@ -339,10 +349,18 @@ const PAR_NOM = Object.fromEntries(Object.entries(NIVEAUX).map(([nom, n]) => [ne
 const niveau = e => PAR_NOM[net(e.nom)];
 const type = (e, k) => (niveau(e)[2] || "").includes(k);
 const demi = x => Math.round(x * 2) / 2;
-// Paliers adaptés au poids de la personne (la force augmente moins vite que le poids). Légende : 15 % au-dessus de l'élite
+// Paliers adaptés au poids de la personne. Légende : 15 % au-dessus de l'élite
 function paliers(e){
-  const femme = profil.sexe === "f", l = niveau(e)[femme ? 1 : 0], k = (profil.poids / (femme ? 60 : 80)) ** (2 / 3);
-  return [...l, l[4] * 1.15].map(x => demi(x * k));
+  const femme = profil.sexe === "f", k = profil.poids / (femme ? 60 : 80);
+  const {base, puissance} = AJUSTEMENT[type(e, "c") ? "corps" : GROS.some(n => net(n) === net(e.nom)) ? "gros" : "autre"][femme ? "f" : "h"];
+  const l = niveau(e)[femme ? 1 : 0].map((x, i) => x * base[i] * k ** puissance[i]);
+  return [...l, l[4] * 1.15].map(demi);
+}
+// Part approximative des pratiquants dépassée, en %
+function devant(x){
+  if (x.n >= 5) return "plus de 95";
+  if (!x.n) return "moins de 5";
+  return "environ " + Math.round(POURCENTS[x.n - 1] + x.avance * (POURCENTS[x.n] - POURCENTS[x.n - 1]));
 }
 // Poids du corps réellement soulevé : environ 65 % pour les pompes
 const porte = e => type(e, "c") && e.corps !== false ? profil.poids * (net(e.nom) === "pompes" ? .65 : 1) : 0;
@@ -513,7 +531,7 @@ const VUES = {
     const g = vue.id, x = rangGroupe(g), e = x.e;
     return `<div class="page"><div class="m"><button class="lien ligne" data-a="rangs" style="gap:4px">${RETOUR}Rangs</button>
       <div class="carte" style="display:flex;align-items:center;padding:14px 16px;gap:16px">${mascotteRang(x.n, 116)}<div style="flex:1"><h1 style="font-size:25px">${g}</h1><div style="font-size:30px;margin:2px 0 10px">${nomRang(x.n)}</div>${jauge(x)}<p style="font-weight:800;font-size:15px;margin-top:8px">${manque(x)}${x.n < DERNIER ? ` pour ${RANGS[x.n + 1].nom}` : ""}</p></div></div>
-      <p class="doux" style="margin:14px 0">Ton meilleur résultat des ${SEANCES_RANG} dernières séances de cet exercice : <b style="color:var(--ink);font-weight:900">${esc(e.nom)}, ${abrege(x.serie)}</b>${porte(e) ? "" : `, soit ${fr(x.v)} kg estimés`} ; une pause ne fait pas baisser ton rang.</p>
+      <p class="doux" style="margin:14px 0">Ton meilleur résultat des ${SEANCES_RANG} dernières séances de cet exercice : <b style="color:var(--ink);font-weight:900">${esc(e.nom)}, ${abrege(x.serie)}</b>${porte(e) ? "" : `, soit ${fr(x.v)} kg estimés`}\u00a0; une pause ne fait pas baisser ton rang.</p>${type(e, "m") || type(e, "e") ? "" : `<p class="part">Tu soulèves plus que <b>${devant(x)}\u00a0%</b> des pratiquants de ton poids</p>`}
       <div class="carte" style="padding:8px">${RANGS.map((y, i) => `<div class="echelon ${i === x.n ? "ici" : ""}">${mascotteRang(i, 34)}<span style="flex:1;font-size:17px">${nomRang(i)}</span><span>${i ? "dès " + palierClair(e, x.l[i - 1]) : "début"}</span></div>`).reverse().join("")}</div>
       ${/halt|laterales|oiseau|fentes/.test(net(e.nom)) ? `<p class="doux" style="margin-top:14px">Note le poids d’un seul haltère, sinon ton rang sera faux.</p>` : ""}${type(e, "m") || type(e, "e") ? `<p class="doux" style="margin-top:14px">Rang approximatif : ${type(e, "m") ? "la charge change d’une machine à l’autre." : "il n’existe pas de tableau précis pour cet exercice."}</p>` : ""}</div></div>`;
   },
